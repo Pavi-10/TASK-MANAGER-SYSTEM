@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyOS — AI Student Productivity Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     AUTH SCREEN
+════════════════════════════════════════ -->
+<div class="auth-outer" id="S-auth">
+  <div class="auth-bg"><span></span><span></span><span></span></div>
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-logo-mark">📚 StudyOS</div>
+      <p>AI-powered academic productivity platform</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab on" id="tab-li" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" id="tab-reg" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="P-login">
+      <div class="auth-card">
+        <h2>Welcome back 👋</h2>
+        <p class="sub">Sign in with your credentials to continue.</p>
+        <div class="alert-box err" id="li-err"></div>
+        <div class="fg">
+          <label>Username</label>
+          <input type="text" id="li-u" placeholder="Enter your username" autocomplete="username">
+        </div>
+        <div class="fg">
+          <label>Password</label>
+          <div class="iw">
+            <input type="password" id="li-p" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()">
+            <button class="eye" onclick="epw('li-p',this)">👁</button>
+          </div>
+        </div>
+        <button class="btn block" onclick="doLogin()">Sign In →</button>
+        <p class="auth-sw">No account? <a onclick="switchTab('register')">Create one free</a></p>
+        <div class="demo-hint">
+          <strong>Demo Credentials</strong><br>
+          Admin: <code>admin</code> / <code>Admin@123</code><br>
+          Students: <code>alice</code>, <code>bob</code>, <code>charlie</code> / <code>Pass@123</code><br>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="P-reg" style="display:none">
+      <div class="auth-card">
+        <h2>Create Account</h2>
+        <p class="sub">Register as a student or admin. Admin requires a secret key.</p>
+        <div class="alert-box err" id="reg-err"></div>
+        <div class="alert-box ok" id="reg-ok"></div>
+
+        <!-- Role chooser -->
+        <div class="fg">
+          <label>Account Type</label>
+          <div style="display:flex;gap:10px">
+            <div class="role-pick on" id="rp-stu" onclick="pickRole('student')" style="flex:1;padding:13px 10px;border:2px solid var(--accent);border-radius:12px;text-align:center;cursor:pointer;background:rgba(74,222,128,.08);transition:all .2s;">
+              <div style="font-size:22px">🎓</div>
+              <div style="font-size:13px;font-weight:600;margin-top:4px;color:var(--accent)">Student</div>
+            </div>
+            <div class="role-pick" id="rp-adm" onclick="pickRole('admin')" style="flex:1;padding:13px 10px;border:2px solid var(--gb);border-radius:12px;text-align:center;cursor:pointer;transition:all .2s;">
+              <div style="font-size:22px">👑</div>
+              <div style="font-size:13px;font-weight:600;margin-top:4px;color:var(--t2)">Admin</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="frow">
+          <div class="fg"><label>First Name</label><input type="text" id="r-fn" placeholder="Jane"></div>
+          <div class="fg"><label>Last Name</label><input type="text" id="r-ln" placeholder="Doe"></div>
+        </div>
+        <div class="fg">
+          <label>Username <span style="color:var(--t3);font-weight:400;text-transform:none;letter-spacing:0">(used to log in)</span></label>
+          <input type="text" id="r-u" placeholder="janedoe123" oninput="chkUser(this)">
+          <div class="ferr" id="r-u-err">Username already taken.</div>
+        </div>
+        <div class="fg"><label>Email</label><input type="email" id="r-em" placeholder="jane@school.edu"></div>
+        <div class="fg">
+          <label>Password</label>
+          <div class="iw"><input type="password" id="r-p" placeholder="Min 6 chars, 1 uppercase, 1 number" oninput="chkStr(this)"><button class="eye" onclick="epw('r-p',this)">👁</button></div>
+          <div class="pw-bar"><div class="pw-fill" id="pwf"></div></div>
+          <div class="pw-hint" id="pwh">—</div>
+        </div>
+        <div class="fg">
+          <label>Confirm Password</label>
+          <div class="iw"><input type="password" id="r-p2" placeholder="Re-enter password"><button class="eye" onclick="epw('r-p2',this)">👁</button></div>
+        </div>
+
+        <!-- Admin secret key field (hidden by default) -->
+        <div class="fg" id="fg-secret" style="display:none">
+          <label>Admin Secret Key <span style="color:var(--t3);font-weight:400;text-transform:none;letter-spacing:0">(required)</span></label>
+          <div class="iw">
+            <input type="password" id="r-secret" placeholder="Enter the admin secret key">
+            <button class="eye" onclick="epw('r-secret',this)">👁</button>
+          </div>
+        </div>
+
+        <button class="btn block" id="reg-btn" onclick="doRegister()">Create Student Account →</button>
+        <p class="auth-sw">Already have an account? <a onclick="switchTab('login')">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     APP
+════════════════════════════════════════ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sb-logo">
+      <span style="font-size:22px">📚</span>
+      <div><div class="sb-logo-text">StudyOS</div><small>AI Productivity</small></div>
+    </div>
+    <div class="sb-scroll">
+      <!-- Student nav -->
+      <div id="nav-stu">
+        <div class="sb-section">Student</div>
+        <div class="nav-item on" onclick="nav('dashboard')"><span class="ni">🏠</span><span>Dashboard</span></div>
+        <div class="nav-item" onclick="nav('tasks')"><span class="ni">✅</span><span>My Tasks</span></div>
+        <div class="nav-item" onclick="nav('planner')"><span class="ni">📅</span><span>Planner</span></div>
+        <div class="sb-section">Insights</div>
+        <div class="nav-item" onclick="nav('analytics')"><span class="ni">📊</span><span>Analytics</span></div>
+        <div class="nav-item" onclick="nav('ai')"><span class="ni">🤖</span><span>AI Suggestions</span></div>
+      </div>
+      <!-- Admin nav -->
+      <div id="nav-adm" style="display:none">
+        <div class="sb-section">Admin</div>
+        <div class="nav-item on" onclick="nav('adm-students')"><span class="ni">👥</span><span>Students</span></div>
+        <div class="nav-item" onclick="nav('adm-tasks')"><span class="ni">📋</span><span>All Tasks</span></div>
+        <div class="nav-item" onclick="nav('adm-assign')"><span class="ni">📤</span><span>Assign Task</span></div>
+        <div class="nav-item" onclick="nav('adm-manage')"><span class="ni">⚙️</span><span>Manage Users</span></div>
+        <div class="nav-item" onclick="nav('adm-admins')"><span class="ni">👑</span><span>Admin Accounts</span></div>
+      </div>
+    </div>
+    <div class="sb-bottom">
+      <div class="user-chip">
+        <div class="ava" id="sb-av">?</div>
+        <div><div class="uc-name" id="sb-nm">—</div><div class="uc-role" id="sb-rl">—</div></div>
+      </div>
+      <div class="theme-row" onclick="toggleTheme()"><span>Dark Mode</span><div class="tsw"></div></div>
+      <div class="nav-item" onclick="doLogout()" style="margin-top:6px"><span class="ni">🚪</span><span>Logout</span></div>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ── STUDENT: DASHBOARD ── -->
+    <div id="pg-dashboard" class="page on">
+      <div class="ph">
+        <div class="ph-left"><div class="pt" id="dash-greet">Dashboard</div><div class="ps">Your academic overview</div></div>
+        <div class="ph-right"><button class="btn sm" onclick="openAddTask()">＋ Add Task</button></div>
+      </div>
+      <div class="g4" id="dash-stats"></div>
+      <div class="g2">
+        <div class="card">
+          <div class="ct">📈 Productivity Score</div>
+          <div class="sring-wrap">
+            <div class="sring" style="width:96px;height:96px">
+              <svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="none" stroke="var(--bg3)" stroke-width="8"/><circle cx="48" cy="48" r="40" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="251" id="arc-s" stroke-dashoffset="251" style="transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1)"/></svg>
+              <div class="sring-inner" style="font-size:20px"><span id="arc-pct">0%</span><small>Score</small></div>
+            </div>
+            <div style="flex:1">
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:5px" id="arc-lbl">—</div>
+              <div style="font-size:13px;color:var(--t2);line-height:1.6">Keep completing tasks on time to raise your score and unlock better AI insights.</div>
+              <div class="pb"><div class="pf" id="arc-bar" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card"><div class="ct">⏰ Upcoming Deadlines</div><div id="dash-upcoming" class="tl"></div></div>
+      </div>
+      <div class="card"><div class="ct">📋 Recent Tasks</div><div id="dash-recent" class="tl"></div></div>
+    </div>
+
+    <!-- ── STUDENT: TASKS ── -->
+    <div id="pg-tasks" class="page">
+      <div class="ph">
+        <div class="ph-left"><div class="pt">My Tasks</div><div class="ps">All your academic tasks in one place</div></div>
+        <div class="ph-right"><button class="btn sm" onclick="openAddTask()">＋ New Task</button></div>
+      </div>
+      <div class="tc">
+        <input type="text" id="tf-q" placeholder="🔍 Search tasks…" oninput="renderTasks()">
+        <select id="tf-sub" onchange="renderTasks()"><option value="">All Subjects</option></select>
+        <select id="tf-pri" onchange="renderTasks()"><option value="">All Priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
+        <select id="tf-st" onchange="renderTasks()"><option value="">All Status</option><option value="pending">Pending</option><option value="done">Completed</option></select>
+      </div>
+      <div id="tasks-list" class="tl"></div>
+    </div>
+
+    <!-- ── STUDENT: PLANNER ── -->
+    <div id="pg-planner" class="page">
+      <div class="ph"><div class="ph-left"><div class="pt">📅 Weekly Planner</div><div class="ps">Tasks by due date</div></div></div>
+      <div id="planner-body"></div>
+    </div>
+
+    <!-- ── STUDENT: ANALYTICS ── -->
+    <div id="pg-analytics" class="page">
+      <div class="ph"><div class="ph-left"><div class="pt">📊 Analytics</div><div class="ps">Visualize your productivity patterns</div></div></div>
+      <div class="g4" id="a-stats"></div>
+      <div class="g2">
+        <div class="card"><div class="ct">✅ Completed vs Pending</div><div class="ch"><canvas id="ch-donut"></canvas></div></div>
+        <div class="card"><div class="ct">📚 Tasks by Subject</div><div class="ch"><canvas id="ch-bar"></canvas></div></div>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="ct">⚡ Priority Breakdown</div><div class="ch"><canvas id="ch-polar"></canvas></div></div>
+        <div class="card"><div class="ct">📅 Due Next 7 Days</div><div class="ch"><canvas id="ch-line"></canvas></div></div>
+      </div>
+    </div>
+
+    <!-- ── STUDENT: AI ── -->
+    <div id="pg-ai" class="page">
+      <div class="ph">
+        <div class="ph-left"><div class="pt">🤖 AI Suggestions</div><div class="ps">Personalized study recommendations</div></div>
+        <div class="ph-right"><button class="btn sm sec" onclick="renderAI()">↻ Refresh</button></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="ct">🏆 Your Score</div>
+          <div class="sring-wrap">
+            <div class="sring" style="width:116px;height:116px">
+              <svg width="116" height="116" viewBox="0 0 116 116"><circle cx="58" cy="58" r="48" fill="none" stroke="var(--bg3)" stroke-width="10"/><circle cx="58" cy="58" r="48" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="301" id="arc-big" stroke-dashoffset="301" style="transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)"/></svg>
+              <div class="sring-inner" style="font-size:26px"><span id="ai-score">0</span><small>/ 100</small></div>
+            </div>
+            <div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;margin-bottom:6px" id="ai-lbl">—</div><div style="font-size:13px;color:var(--t2);line-height:1.7" id="ai-desc">Complete tasks to build your score.</div></div>
+          </div>
+        </div>
+        <div class="card"><div class="ct">📌 Focus Areas</div><div id="ai-focus"></div></div>
+      </div>
+      <br>
+      <div class="card"><div class="ct">💡 Recommendations</div><div id="ai-recs"></div></div>
+    </div>
+
+    <!-- ── ADMIN: STUDENTS ── -->
+    <div id="pg-adm-students" class="page">
+      <div class="ph"><div class="ph-left"><div class="pt">👥 Students</div><div class="ps">All registered student accounts and their progress</div></div></div>
+      <div class="g4" id="adm-sum"></div>
+      <div class="card"><div class="ct">🎓 Student Roster</div><div id="adm-stu-list"></div></div>
+    </div>
+
+    <!-- ── ADMIN: ALL TASKS ── -->
+    <div id="pg-adm-tasks" class="page">
+      <div class="ph"><div class="ph-left"><div class="pt">📋 All Tasks</div><div class="ps">Every task across every student</div></div></div>
+      <div class="tc">
+        <input type="text" id="af-q" placeholder="🔍 Search…" oninput="renderAdmTasks()">
+        <select id="af-stu" onchange="renderAdmTasks()"><option value="">All Students</option></select>
+        <select id="af-sub" onchange="renderAdmTasks()"><option value="">All Subjects</option></select>
+        <select id="af-st" onchange="renderAdmTasks()"><option value="">All Status</option><option value="pending">Pending</option><option value="done">Completed</option></select>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>Student</th><th>Task</th><th>Subject</th><th>Priority</th><th>Due</th><th>Type</th><th>Status</th></tr></thead>
+          <tbody id="adm-tasks-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── ADMIN: ASSIGN TASK ── -->
+    <div id="pg-adm-assign" class="page">
+      <div class="ph"><div class="ph-left"><div class="pt">📤 Assign Task</div><div class="ps">Directly assign a task to any student</div></div></div>
+      <div class="card" style="max-width:580px">
+        <div class="ct">➕ Create &amp; Assign Task</div>
+        <div class="fg"><label>Assign To (Student) *</label><select id="as-stu" style="width:100%;padding:11px 15px;background:var(--bg2);border:1px solid var(--gb);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;"><option value="">— Select student —</option></select></div>
+        <div class="fg"><label>Task Title *</label><input type="text" id="as-title" placeholder="e.g. Solve integration problems from Ch.6"></div>
+        <div class="fg">
+          <label>Subject <span style="color:var(--t3);font-weight:400;text-transform:none;letter-spacing:0">(type any subject name)</span></label>
+          <input type="text" id="as-sub" placeholder="e.g. Mathematics, Physics, Biology…" list="sub-list">
+          <datalist id="sub-list"></datalist>
+        </div>
+        <div class="frow">
+          <div class="fg"><label>Priority</label><select id="as-pri"><option value="Medium">🟡 Medium</option><option value="High">🔴 High</option><option value="Low">🟢 Low</option></select></div>
+          <div class="fg"><label>Due Date *</label><input type="date" id="as-due"></div>
+        </div>
+        <div class="fg"><label>Instructions / Notes</label><textarea id="as-notes" rows="3" placeholder="Any instructions for the student…"></textarea></div>
+        <button class="btn pink" onclick="adminAssignTask()">📤 Assign Task to Student</button>
+      </div>
+    </div>
+
+    <!-- ── ADMIN: MANAGE USERS ── -->
+    <div id="pg-adm-manage" class="page">
+      <div class="ph">
+        <div class="ph-left"><div class="pt">⚙️ Manage Students</div><div class="ps">Reset passwords, delete student accounts</div></div>
+        <div class="ph-right"><button class="btn sm red" onclick="confirmClearAll()">🗑 Clear All Student Data</button></div>
+      </div>
+      <div class="card"><div class="ct">🎓 Student Accounts</div><div id="manage-body"></div></div>
+    </div>
+
+    <!-- ── ADMIN: ADMIN ACCOUNTS ── -->
+    <div id="pg-adm-admins" class="page">
+      <div class="ph">
+        <div class="ph-left"><div class="pt">👑 Admin Accounts</div><div class="ps">Manage all administrator accounts</div></div>
+        <div class="ph-right"><button class="btn sm pink" onclick="openAddAdmin()">＋ Add New Admin</button></div>
+      </div>
+      <div class="card"><div class="ct">👑 All Administrators</div><div id="admins-body"></div></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ─── MODAL: ADD TASK ─── -->
+<div class="overlay" id="M-task" onclick="closeOv(event,'M-task')">
+  <div class="modal">
+    <div class="mhead"><div class="mtit">➕ New Task</div><button class="mcl" onclick="closeM('M-task')">✕</button></div>
+    <div class="fg"><label>Task Title *</label><input type="text" id="nt-title" placeholder="e.g. Complete chapter 5 exercises"></div>
+    <div class="fg">
+      <label>Subject <span style="color:var(--t3);font-weight:400;text-transform:none;letter-spacing:0">(type any name)</span></label>
+      <input type="text" id="nt-sub" placeholder="e.g. Mathematics, Physics, Literature…" list="nt-sub-list">
+      <datalist id="nt-sub-list"></datalist>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Priority</label><select id="nt-pri"><option value="Medium">🟡 Medium</option><option value="High">🔴 High</option><option value="Low">🟢 Low</option></select></div>
+      <div class="fg"><label>Due Date *</label><input type="date" id="nt-due"></div>
+    </div>
+    <div class="fg"><label>Notes</label><textarea id="nt-notes" rows="2" placeholder="Optional details…"></textarea></div>
+    <div style="display:flex;gap:9px"><button class="btn" onclick="addTask()">Add Task</button><button class="btn sec" onclick="closeM('M-task')">Cancel</button></div>
+  </div>
+</div>
+
+<!-- ─── MODAL: STUDENT DETAIL (Admin) ─── -->
+<div class="overlay" id="M-stu" onclick="closeOv(event,'M-stu')">
+  <div class="modal xl">
+    <div class="mhead"><div class="mtit" id="stu-dtit">Student Detail</div><button class="mcl" onclick="closeM('M-stu')">✕</button></div>
+    <div id="stu-dbody"></div>
+  </div>
+</div>
+
+<!-- ─── MODAL: RESET PASSWORD (Admin) ─── -->
+<div class="overlay" id="M-reset" onclick="closeOv(event,'M-reset')">
+  <div class="modal" style="max-width:420px">
+    <div class="mhead"><div class="mtit">🔑 Reset Password</div><button class="mcl" onclick="closeM('M-reset')">✕</button></div>
+    <div style="margin-bottom:14px;font-size:13px;color:var(--t2)">Setting new password for: <strong id="rst-nm" style="color:var(--text)"></strong></div>
+    <div class="fg">
+      <label>New Password</label>
+      <div class="iw"><input type="password" id="rst-p" placeholder="Min 6 chars, 1 uppercase, 1 number"><button class="eye" onclick="epw('rst-p',this)">👁</button></div>
+    </div>
+    <div class="fg">
+      <label>Confirm Password</label>
+      <div class="iw"><input type="password" id="rst-p2" placeholder="Re-enter new password"><button class="eye" onclick="epw('rst-p2',this)">👁</button></div>
+    </div>
+    <div class="alert-box err" id="rst-err"></div>
+    <div style="display:flex;gap:9px"><button class="btn" onclick="doReset()">Save Password</button><button class="btn sec" onclick="closeM('M-reset')">Cancel</button></div>
+  </div>
+</div>
+
+<!-- ─── MODAL: ADD NEW ADMIN ─── -->
+<div class="overlay" id="M-addadmin" onclick="closeOv(event,'M-addadmin')">
+  <div class="modal" style="max-width:480px">
+    <div class="mhead"><div class="mtit">👑 Add New Admin</div><button class="mcl" onclick="closeM('M-addadmin')">✕</button></div>
+    <div style="padding:12px 14px;background:rgba(244,114,182,.08);border:1px solid rgba(244,114,182,.22);border-radius:10px;font-size:13px;color:var(--a3);margin-bottom:18px">
+      ⚠️ Admins have full access to all student data, task assignment, and account management.
+    </div>
+    <div class="alert-box err" id="aa-err"></div>
+    <div class="frow">
+      <div class="fg"><label>First Name</label><input type="text" id="aa-fn" placeholder="John"></div>
+      <div class="fg"><label>Last Name</label><input type="text" id="aa-ln" placeholder="Smith"></div>
+    </div>
+    <div class="fg"><label>Username</label><input type="text" id="aa-u" placeholder="jsmith_admin"></div>
+    <div class="fg"><label>Email</label><input type="email" id="aa-em" placeholder="jsmith@school.edu"></div>
+    <div class="fg">
+      <label>Password</label>
+      <div class="iw"><input type="password" id="aa-p" placeholder="Min 6 chars, 1 uppercase, 1 number"><button class="eye" onclick="epw('aa-p',this)">👁</button></div>
+    </div>
+    <div class="fg">
+      <label>Confirm Password</label>
+      <div class="iw"><input type="password" id="aa-p2" placeholder="Re-enter password"><button class="eye" onclick="epw('aa-p2',this)">👁</button></div>
+    </div>
+    <div style="display:flex;gap:9px"><button class="btn pink" onclick="doAddAdmin()">👑 Create Admin Account</button><button class="btn sec" onclick="closeM('M-addadmin')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

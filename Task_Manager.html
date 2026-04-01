@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyOS — AI Student Productivity Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#08090b;--bg2:#0f1420;--bg3:#161e2e;--bg4:#1c2538;
+  --glass:rgba(255,255,255,0.03);--gb:rgba(255,255,255,0.07);
+  --accent:#4ade80;--a2:#22d3ee;--a3:#f472b6;--a4:#818cf8;
+  --text:#dde4f0;--t2:#7a8599;--t3:#3a4558;
+  --red:#f87171;--yellow:#fbbf24;--orange:#fb923c;
+  --r:14px;--sh:0 8px 40px rgba(0,0,0,.5);
+}
+[data-theme=light]{
+  --bg:#eef2f8;--bg2:#fff;--bg3:#e4eaf4;--bg4:#d8e0ef;
+  --glass:rgba(255,255,255,.6);--gb:rgba(0,0,0,.07);
+  --text:#1a2035;--t2:#4a5568;--t3:#9aa5b8;
+  --sh:0 8px 40px rgba(0,0,0,.1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s;overflow-x:hidden;}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px;}
+
+/* ─── AUTH ─── */
+.auth-outer{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:20px;}
+.auth-bg{position:absolute;inset:0;pointer-events:none;}
+.auth-bg span{position:absolute;border-radius:50%;filter:blur(80px);opacity:.25;}
+.auth-bg span:nth-child(1){width:500px;height:500px;background:var(--accent);top:-100px;left:-80px;animation:orb1 10s ease-in-out infinite;}
+.auth-bg span:nth-child(2){width:400px;height:400px;background:var(--a2);bottom:-80px;right:-60px;animation:orb1 13s ease-in-out infinite reverse;}
+.auth-bg span:nth-child(3){width:300px;height:300px;background:var(--a3);top:50%;left:50%;transform:translate(-50%,-50%);animation:orb1 8s ease-in-out infinite 2s;}
+@keyframes orb1{0%,100%{transform:scale(1) translate(0,0);}50%{transform:scale(1.15) translate(10px,-10px);}}
+.auth-box{position:relative;z-index:2;width:100%;max-width:460px;animation:su .7s cubic-bezier(.16,1,.3,1);}
+@keyframes su{from{opacity:0;transform:translateY(36px);}to{opacity:1;transform:translateY(0);}}
+.auth-logo{text-align:center;margin-bottom:24px;}
+.auth-logo-mark{font-family:'Syne',sans-serif;font-weight:800;font-size:34px;background:linear-gradient(135deg,var(--accent),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:inline-block;}
+.auth-logo p{font-size:13px;color:var(--t2);margin-top:4px;}
+.auth-tabs{display:flex;background:var(--bg2);border:1px solid var(--gb);border-radius:12px;padding:4px;gap:4px;margin-bottom:20px;}
+.auth-tab{flex:1;padding:10px;border:none;border-radius:9px;background:transparent;color:var(--t2);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;}
+.auth-tab.on{background:var(--accent);color:#080b12;font-weight:700;}
+.auth-card{background:var(--glass);backdrop-filter:blur(28px);border:1px solid var(--gb);border-radius:20px;padding:32px;box-shadow:var(--sh);}
+.auth-card h2{font-family:'Syne',sans-serif;font-weight:700;font-size:20px;margin-bottom:3px;}
+.auth-card .sub{color:var(--t2);font-size:13px;margin-bottom:24px;}
+.alert-box{padding:11px 15px;border-radius:10px;font-size:13px;margin-bottom:16px;border:1px solid;display:none;}
+.alert-box.err{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.3);color:var(--red);}
+.alert-box.ok{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.3);color:var(--accent);}
+.alert-box.vis{display:block;}
+.fg{margin-bottom:16px;}
+.fg label{display:block;font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+.fg .iw{position:relative;}
+.fg input,.fg select,.fg textarea{width:100%;padding:11px 15px;background:var(--bg2);border:1px solid var(--gb);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,222,128,.1);}
+.fg .eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--t2);font-size:16px;}
+.pw-bar{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-top:7px;}
+.pw-fill{height:100%;border-radius:2px;transition:width .3s,background .3s;width:0%;}
+.pw-hint{font-size:11px;color:var(--t3);margin-top:5px;}
+.fg .ferr{font-size:11px;color:var(--red);margin-top:5px;display:none;}
+.fg .ferr.vis{display:block;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 22px;background:var(--accent);color:#080b12;border:none;border-radius:11px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s;letter-spacing:.01em;white-space:nowrap;}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(74,222,128,.3);}
+.btn:active{transform:translateY(0);}
+.btn.block{width:100%;}
+.btn.sec{background:var(--glass);color:var(--text);border:1px solid var(--gb);}
+.btn.sec:hover{background:var(--bg3);box-shadow:none;}
+.btn.red{background:var(--red);color:#fff;}
+.btn.red:hover{box-shadow:0 8px 24px rgba(248,113,113,.3);}
+.btn.sm{padding:7px 14px;font-size:12px;border-radius:8px;}
+.btn.xs{padding:5px 11px;font-size:11px;border-radius:7px;}
+.btn.pink{background:var(--a3);color:#fff;}
+.btn.pink:hover{box-shadow:0 8px 24px rgba(244,114,182,.3);}
+.btn.blue{background:var(--a2);color:#080b12;}
+.btn.blue:hover{box-shadow:0 8px 24px rgba(34,211,238,.3);}
+.auth-sw{text-align:center;margin-top:18px;font-size:13px;color:var(--t2);}
+.auth-sw a{color:var(--accent);cursor:pointer;font-weight:600;}
+.demo-hint{margin-top:14px;padding:12px 14px;background:var(--bg3);border:1px solid var(--gb);border-radius:10px;font-size:12px;color:var(--t2);line-height:1.8;}
+.demo-hint strong{color:var(--text);}
+.demo-hint code{color:var(--accent);font-family:monospace;}
+
+/* ─── APP SHELL ─── */
+#app{display:none;min-height:100vh;}
+.sidebar{position:fixed;top:0;left:0;width:256px;height:100vh;background:var(--bg2);border-right:1px solid var(--gb);display:flex;flex-direction:column;z-index:100;transition:background .3s;}
+.sb-logo{padding:22px 20px 20px;border-bottom:1px solid var(--gb);display:flex;align-items:center;gap:10px;}
+.sb-logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;background:linear-gradient(135deg,var(--accent),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sb-logo small{font-size:10px;color:var(--t2);display:block;-webkit-text-fill-color:var(--t2);margin-top:1px;}
+.sb-scroll{flex:1;overflow-y:auto;padding:12px 0;}
+.sb-section{padding:14px 16px 5px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--t3);}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 20px;color:var(--t2);font-size:13.5px;cursor:pointer;transition:all .2s;border-left:2px solid transparent;margin:1px 0;}
+.nav-item:hover{color:var(--text);background:var(--glass);}
+.nav-item.on{color:var(--accent);background:rgba(74,222,128,.07);border-left-color:var(--accent);font-weight:500;}
+.nav-item.on .ni{opacity:1;}
+.ni{font-size:16px;width:20px;text-align:center;opacity:.7;}
+.sb-bottom{padding:14px;border-top:1px solid var(--gb);}
+.user-chip{display:flex;align-items:center;gap:11px;padding:11px;background:var(--glass);border:1px solid var(--gb);border-radius:12px;margin-bottom:10px;}
+.ava{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:#080b12;flex-shrink:0;}
+.ava.stu{background:linear-gradient(135deg,var(--accent),var(--a2));}
+.ava.adm{background:linear-gradient(135deg,var(--a3),var(--a4));}
+.uc-name{font-size:13px;font-weight:600;}
+.uc-role{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;}
+.uc-role.s{color:var(--accent);}
+.uc-role.a{color:var(--a3);}
+.theme-row{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border-radius:10px;cursor:pointer;color:var(--t2);font-size:13px;transition:background .2s;}
+.theme-row:hover{background:var(--glass);}
+.tsw{width:34px;height:18px;background:var(--bg3);border-radius:9px;position:relative;border:1px solid var(--gb);transition:background .2s;}
+.tsw::after{content:'';position:absolute;width:13px;height:13px;border-radius:50%;background:var(--t2);top:2px;left:2px;transition:transform .2s,background .2s;}
+[data-theme=light] .tsw{background:var(--accent);}
+[data-theme=light] .tsw::after{transform:translateX(16px);background:#fff;}
+.main{margin-left:256px;padding:28px 32px;min-height:100vh;}
+
+/* ─── PAGES ─── */
+.page{display:none;animation:fi .3s ease;}
+.page.on{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:26px;gap:14px;flex-wrap:wrap;}
+.ph-left .pt{font-family:'Syne',sans-serif;font-weight:800;font-size:25px;line-height:1.2;}
+.ph-left .ps{color:var(--t2);font-size:13px;margin-top:4px;}
+.ph-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+
+/* ─── CARDS ─── */
+.card{background:var(--bg2);border:1px solid var(--gb);border-radius:var(--r);padding:20px;transition:background .3s;}
+.ct{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.sc{background:var(--bg2);border:1px solid var(--gb);border-radius:var(--r);padding:16px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,background .3s;}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--sh);}
+.sc::before{content:'';position:absolute;width:64px;height:64px;border-radius:50%;top:-16px;right:-16px;opacity:.12;}
+.sc:nth-child(1)::before{background:var(--accent);}
+.sc:nth-child(2)::before{background:var(--a2);}
+.sc:nth-child(3)::before{background:var(--yellow);}
+.sc:nth-child(4)::before{background:var(--a3);}
+.sc:nth-child(5)::before{background:var(--a4);}
+.sl{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;font-weight:600;}
+.sv{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;margin:5px 0 2px;line-height:1;}
+.ss{font-size:11px;color:var(--t3);}
+
+/* ─── TASKS ─── */
+.tc{display:flex;gap:9px;margin-bottom:16px;flex-wrap:wrap;}
+.tc input,.tc select{padding:9px 13px;background:var(--bg2);border:1px solid var(--gb);border-radius:9px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color .2s;}
+.tc input{flex:1;min-width:170px;}
+.tc input:focus,.tc select:focus{border-color:var(--accent);}
+.tl{display:flex;flex-direction:column;gap:8px;}
+.ti{display:flex;align-items:center;gap:12px;padding:13px 15px;background:var(--bg2);border:1px solid var(--gb);border-radius:12px;transition:all .2s;animation:sli .3s ease;}
+@keyframes sli{from{opacity:0;transform:translateX(-10px);}to{opacity:1;transform:translateX(0);}}
+.ti:hover{border-color:rgba(74,222,128,.22);box-shadow:0 4px 18px rgba(0,0,0,.18);}
+.ti.done{opacity:.5;}
+.ti.done .ttl{text-decoration:line-through;}
+.ti.assigned-badge{border-left:3px solid var(--a3);}
+.tck{width:19px;height:19px;border-radius:5px;border:2px solid var(--gb);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .2s;background:transparent;}
+.tck:hover{border-color:var(--accent);}
+.ti.done .tck{background:var(--accent);border-color:var(--accent);color:#080b12;}
+.tinfo{flex:1;min-width:0;}
+.ttl{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tmeta{display:flex;gap:7px;margin-top:4px;flex-wrap:wrap;align-items:center;}
+.tag{padding:2px 9px;border-radius:20px;font-size:11px;font-weight:500;background:var(--glass);border:1px solid var(--gb);color:var(--t2);}
+.tag.hi{background:rgba(248,113,113,.13);border-color:rgba(248,113,113,.28);color:var(--red);}
+.tag.med{background:rgba(251,191,36,.13);border-color:rgba(251,191,36,.28);color:var(--yellow);}
+.tag.lo{background:rgba(74,222,128,.13);border-color:rgba(74,222,128,.28);color:var(--accent);}
+.tag.asgn{background:rgba(244,114,182,.13);border-color:rgba(244,114,182,.28);color:var(--a3);}
+.tdue{font-size:12px;color:var(--t2);white-space:nowrap;}
+.tdue.ov{color:var(--red);}
+.tacts{display:flex;gap:5px;opacity:0;transition:opacity .2s;}
+.ti:hover .tacts{opacity:1;}
+.ibt{width:27px;height:27px;border:1px solid var(--gb);background:var(--glass);border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .15s;color:var(--t2);}
+.ibt:hover{background:var(--bg3);color:var(--text);}
+.ibt.del:hover{background:rgba(248,113,113,.13);border-color:rgba(248,113,113,.28);color:var(--red);}
+.empty{text-align:center;padding:44px 24px;color:var(--t3);}
+.empty .ei{font-size:36px;margin-bottom:10px;}
+.empty p{font-size:14px;}
+
+/* ─── PROGRESS BAR ─── */
+.pb{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-top:7px;}
+.pf{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--a2));transition:width .7s cubic-bezier(.4,0,.2,1);}
+
+/* ─── SCORE RING ─── */
+.sring-wrap{display:flex;align-items:center;gap:20px;}
+.sring{position:relative;flex-shrink:0;}
+.sring svg{transform:rotate(-90deg);}
+.sring-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;line-height:1;}
+.sring-inner small{font-size:9px;color:var(--t2);font-family:'DM Sans';font-weight:400;margin-top:2px;}
+
+/* ─── CHARTS ─── */
+.ch{position:relative;height:230px;}
+
+/* ─── SUGGESTIONS ─── */
+.sugc{display:flex;gap:13px;padding:14px;background:var(--glass);border:1px solid var(--gb);border-radius:12px;margin-bottom:9px;animation:sli .4s ease;}
+.sugi{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.sugt{font-size:13px;line-height:1.65;color:var(--t2);}
+.sugt strong{color:var(--text);font-weight:500;}
+
+/* ─── ADMIN ─── */
+.stu-card{display:flex;align-items:center;justify-content:space-between;padding:15px 17px;background:var(--bg2);border:1px solid var(--gb);border-radius:12px;margin-bottom:9px;transition:all .2s;gap:14px;flex-wrap:wrap;}
+.stu-card:hover{border-color:rgba(244,114,182,.28);box-shadow:0 4px 18px rgba(0,0,0,.18);}
+.stu-left{display:flex;align-items:center;gap:13px;}
+.stu-meta{font-size:12px;color:var(--t2);margin-top:2px;}
+.stu-stats{display:flex;gap:16px;}
+.mstat .mv{font-family:'Syne',sans-serif;font-weight:700;font-size:17px;text-align:center;}
+.mstat .ml{font-size:10px;color:var(--t3);text-align:center;}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.tbl th{text-align:left;padding:9px 13px;color:var(--t2);font-size:10px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;border-bottom:1px solid var(--gb);}
+.tbl td{padding:11px 13px;border-bottom:1px solid var(--gb);color:var(--text);}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--glass);}
+
+/* ─── MODAL ─── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;padding:16px;}
+.overlay.op{opacity:1;pointer-events:all;}
+.modal{background:var(--bg2);border:1px solid var(--gb);border-radius:18px;padding:28px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;transform:scale(.95);transition:transform .2s;}
+.overlay.op .modal{transform:scale(1);}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.mtit{font-family:'Syne',sans-serif;font-weight:700;font-size:17px;}
+.mcl{width:29px;height:29px;border-radius:7px;border:1px solid var(--gb);background:var(--glass);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--t2);transition:all .15s;}
+.mcl:hover{background:var(--bg3);color:var(--text);}
+.modal.wide{max-width:660px;}
+.modal.xl{max-width:780px;}
+
+/* ─── SUBJECT TAGS (color-coded) ─── */
+.stag{padding:2px 9px;border-radius:20px;font-size:11px;font-weight:500;background:var(--glass);border:1px solid var(--gb);color:var(--t2);}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg2);border-radius:12px;padding:12px 18px;font-size:13px;color:var(--text);z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s cubic-bezier(.16,1,.3,1);max-width:300px;border:1px solid var(--accent);}
+.toast.sh{transform:translateY(0);opacity:1;}
+.toast.er{border-color:var(--red);}
+
+/* ─── BADGE ─── */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge.green{background:rgba(74,222,128,.13);color:var(--accent);}
+.badge.red{background:rgba(248,113,113,.13);color:var(--red);}
+.badge.yellow{background:rgba(251,191,36,.13);color:var(--yellow);}
+.badge.pink{background:rgba(244,114,182,.13);color:var(--a3);}
+.badge.blue{background:rgba(34,211,238,.13);color:var(--a2);}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:960px){
+  .sidebar{width:58px;}
+  .sb-logo div,.sb-section,.uc-name,.uc-role,.theme-row span:first-child,.nav-item span:last-child{display:none;}
+  .nav-item{padding:11px;justify-content:center;}
+  .sb-bottom{padding:10px 7px 0;}
+  .user-chip{padding:7px;justify-content:center;}
+  .main{margin-left:58px;padding:20px 14px;}
+  .g4{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:640px){
+  .g2,.g3{grid-template-columns:1fr;}
+  .frow{grid-template-columns:1fr;}
+  .auth-card{padding:22px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     AUTH SCREEN
+════════════════════════════════════════ -->
+<div class="auth-outer" id="S-auth">
+  <div class="auth-bg"><span></span><span></span><span></span></div>
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-logo-mark">📚 StudyOS</div>
+      <p>AI-powered academic productivity platform</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab on" id="tab-li" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" id="tab-reg" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="P-login">
+      <div class="auth-card">
+        <h2>Welcome back 👋</h2>
+        <p class="sub">Sign in with your credentials to continue.</p>
+        <div class="alert-box err" id="li-err"></div>
+        <div class="fg">
+          <label>Username</label>
+          <input type="text" id="li-u" placeholder="Enter your username" autocomplete="username">
+        </div>
+        <div class="fg">
+          <label>Password</label>
+          <div class="iw">
+            <input type="password" id="li-p" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()">
+            <button class="eye" onclick="epw('li-p',this)">👁</button>
+          </div>
+        </div>
+        <button class="btn block" onclick="doLogin()">Sign In →</button>
+        <p class="auth-sw">No account? <a onclick="switchTab('register')">Create one free</a></p>
+        <div class="demo-hint">
+          <strong>Demo Credentials</strong><br>
+          Admin: <code>admin</code> / <code>Admin@123</code><br>
+          Students: <code>alice</code>, <code>bob</code>, <code>charlie</code> / <code>Pass@123</code><br>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="P-reg" style="display:none">
+      <div class="auth-card">
+        <h2>Create Account</h2>
+        <p class="sub">Register as a student or admin. Admin requires a secret key.</p>
+        <div class="alert-box err" id="reg-err"></div>
+        <div class="alert-box ok" id="reg-ok"></div>
+
+        <!-- Role chooser -->
+        <div class="fg">
+          <label>Account Type</label>
+          <div style="display:flex;gap:10px">
+            <div class="role-pick on" id="rp-stu" onclick="pickRole('student')" style="flex:1;padding:13px 10px;border:2px solid var(--accent);border-radius:12px;text-align:center;cursor:pointer;background:rgba(74,222,128,.08);transition:all .2s;">
+              <div style="font-size:22px">🎓</div>
+              <div style="font-size:13px;font-weight:600;margin-top:4px;color:var(--accent)">Student</div>
+            </div>
+            <div class="role-pick" id="rp-adm" onclick="pickRole('admin')" style="flex:1;padding:13px 10px;border:2px solid var(--gb);border-radius:12px;text-align:center;cursor:pointer;transition:all .2s;">
+              <div style="font-size:22px">👑</div>
+              <div style="font-size:13px;font-weight:600;margin-top:4px;color:var(--t2)">Admin</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="frow">
+          <div class="fg"><label>First Name</label><input type="text" id="r-fn" placeholder="Jane"></div>
+          <div class="fg"><label>Last Name</label><input type="text" id="r-ln" placeholder="Doe"></div>
+        </div>
+        <div class="fg">
+          <label>Username <span style="color:var(--t3);font-weight:400;text-transform:none;letter-spacing:0">(used to log in)</span></label>
+          <input type="text" id="r-u" placeholder="janedoe123" oninput="chkUser(this)">
+          <div class="ferr" id="r-u-err">Username already taken.</div>
+        </div>
+        <div class="fg"><label>Email</label><input type="email" id="r-em" placeholder="jane@school.edu"></div>
+        <div class="fg">
+          <label>Password</label>
+          <div class="iw"><input type="password" id="r-p" placeholder="Min 6 chars, 1 uppercase, 1 number" oninput="chkStr(this)"><button class="eye" onclick="epw('r-p',this)">👁</button></div>
+          <div class="pw-bar"><div class="pw-fill" id="pwf"></div></div>
+          <div class="pw-hint" id="pwh">—</div>
+        </div>
+        <div class="fg">
+          <label>Confirm Password</label>
+          <div class="iw"><input type="password" id="r-p2" placeholder="Re-enter password"><button class="eye" onclick="epw('r-p2',this)">👁</button></div>
+        </div>
+
+        <!-- Admin secret key field (hidden by default) -->
+        <div class="fg" id="fg-secret" style="display:none">
+          <label>Admin Secret Key <span style="color:var(--t3);font-weight:400;text-transform:none;letter-spacing:0">(required)</span></label>
+          <div class="iw">
+            <input type="password" id="r-secret" placeholder="Enter the admin secret key">
+            <button class="eye" onclick="epw('r-secret',this)">👁</button>
+          </div>
+
+        </div>
+
+        <button class="btn block" id="reg-btn" onclick="doRegister()">Create Student Account →</button>
+        <p class="auth-sw">Already have an account? <a onclick="switchTab('login')">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     APP
+════════════════════════════════════════ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sb-logo">
+      <span style="font-size:22px">📚</span>
+      <div><div class="sb-logo-text">StudyOS</div><small>AI Productivity</small></div>
+    </div>
+    <div class="sb-scroll">
+      <!-- Student nav -->
+      <div id="nav-stu">
+        <div class="sb-section">Student</div>
+        <div class="nav-item on" onclick="nav('dashboard')"><span class="ni">🏠</span><span>Dashboard</span></div>
+        <div class="nav-item" onclick="nav('tasks')"><span class="ni">✅</span><span>My Tasks</span></div>
+        <div class="nav-item" onclick="nav('planner')"><span class="ni">📅</span><span>Planner</span></div>
+        <div class="sb-section">Insights</div>
+        <div class="nav-item" onclick="nav('analytics')"><span class="ni">📊</span><span>Analytics</span></div>
+        <div class="nav-item" onclick="nav('ai')"><span class="ni">🤖</span><span>AI Suggestions</span></div>
+      </div>
+      <!-- Admin nav -->
+      <div id="nav-adm" style="display:none">
+        <div class="sb-section">Admin</div>
+        <div class="nav-item on" onclick="nav('adm-students')"><span class="ni">👥</span><span>Students</span></div>
+        <div class="nav-item" onclick="nav('adm-tasks')"><span class="ni">📋</span><span>All Tasks</span></div>
+        <div class="nav-item" onclick="nav('adm-assign')"><span class="ni">📤</span><span>Assign Task</span></div>
+        <div class="nav-item" onclick="nav('adm-manage')"><span class="ni">⚙️</span><span>Manage Users</span></div>
+        <div class="nav-item" onclick="nav('adm-admins')"><span class="ni">👑</span><span>Admin Accounts</span></div>
+      </div>
+    </div>
+    <div class="sb-bottom">
+      <div class="user-chip">
+        <div class="ava" id="sb-av">?</div>
+        <div><div class="uc-name" id="sb-nm">—</div><div class="uc-role" id="sb-rl">—</div></div>
+      </div>
+      <div class="theme-row" onclick="toggleTheme()"><span>Dark Mode</span><div class="tsw"></div></div>
+      <div class="nav-item" onclick="doLogout()" style="margin-top:6px"><span class="ni">🚪</span><span>Logout</span></div>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ── STUDENT: DASHBOARD ── -->
+    <div id="pg-dashboard" class="page on">
+      <div class="ph">
+        <div class="ph-left"><div class="pt" id="dash-greet">Dashboard</div><div class="ps">Your academic overview</div></div>
+        <div class="ph-right"><button class="btn sm" onclick="openAddTask()">＋ Add Task</button></div>
+      </div>
+      <div class="g4" id="dash-stats"></div>
+      <div class="g2">
+        <div class="card">
+          <div class="ct">📈 Productivity Score</div>
+          <div class="sring-wrap">
+            <div class="sring" style="width:96px;height:96px">
+              <svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="none" stroke="var(--bg3)" stroke-width="8"/><circle cx="48" cy="48" r="40" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="251" id="arc-s" stroke-dashoffset="251" style="transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1)"/></svg>
+              <div class="sring-inner" style="font-size:20px"><span id="arc-pct">0%</span><small>Score</small></div>
+            </div>
+            <div style="flex:1">
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:5px" id="arc-lbl">—</div>
+              <div style="font-size:13px;color:var(--t2);line-height:1.6">Keep completing tasks on time to raise your score and unlock better AI insights.</div>
+              <div class="pb"><div class="pf" id="arc-bar" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card"><div class="ct">⏰ Upcoming Deadlines</div><div id="dash-upcoming" class="tl"></div></div>
+      </div>
+      <div class="card"><div class="ct">📋 Recent Tasks</div><div id="dash-recent" class="tl"></div></div>
+    </div>
+
+    <!-- ── STUDENT: TASKS ── -->
+    <div id="pg-tasks" class="page">
+      <div class="ph">
+        <div class="ph-left"><div class="pt">My Tasks</div><div class="ps">All your academic tasks in one place</div></div>
+        <div class="ph-right"><button class="btn sm" onclick="openAddTask()">＋ New Task</button></div>
+      </div>
+      <div class="tc">
+        <input type="text" id="tf-q" placeholder="🔍 Search tasks…" oninput="renderTasks()">
+        <select id="tf-sub" onchange="renderTasks()"><option value="">All Subjects</option></select>
+        <select id="tf-pri" onchange="renderTasks()"><option value="">All Priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
+        <select id="tf-st" onchange="renderTasks()"><option value="">All Status</option><option value="pending">Pending</option><option value="done">Completed</option></select>
+      </div>
+      <div id="tasks-list" class="tl"></div>
+    </div>
+
+    <!-- ── STUDENT: PLANNER ── -->
+    <div id="pg-planner" class="page">
+      <div class="ph"><div class="ph-left"><div class="pt">📅 Weekly Planner</div><div class="ps">Tasks by due date</div></div></div>
+      <div id="planner-body"></div>
+    </div>
+
+    <!-- ── STUDENT: ANALYTICS ── -->
+    <div id="pg-analytics" class="page">
+      <div class="ph"><div class="ph-left"><div class="pt">📊 Analytics</div><div class="ps">Visualize your productivity patterns</div></div></div>
+      <div class="g4" id="a-stats"></div>
+      <div class="g2">
+        <div class="card"><div class="ct">✅ Completed vs Pending</div><div class="ch"><canvas id="ch-donut"></canvas></div></div>
+        <div class="card"><div class="ct">📚 Tasks by Subject</div><div class="ch"><canvas id="ch-bar"></canvas></div></div>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="ct">⚡ Priority Breakdown</div><div class="ch"><canvas id="ch-polar"></canvas></div></div>
+        <div class="card"><div class="ct">📅 Due Next 7 Days</div><div class="ch"><canvas id="ch-line"></canvas></div></div>
+      </div>
+    </div>
+
+    <!-- ── STUDENT: AI ── -->
+    <div id="pg-ai" class="page">
+      <div class="ph">
+        <div class="ph-left"><div class="pt">🤖 AI Suggestions</div><div class="ps">Personalized study recommendations</div></div>
+        <div class="ph-right"><button class="btn sm sec" onclick="renderAI()">↻ Refresh</button></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="ct">🏆 Your Score</div>
+          <div class="sring-wrap">
+            <div class="sring" style="width:116px;height:116px">
+              <svg width="116" height="116" viewBox="0 0 116 116"><circle cx="58" cy="58" r="48" fill="none" stroke="var(--bg3)" stroke-width="10"/><circle cx="58" cy="58" r="48" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="301" id="arc-big" stroke-dashoffset="301" style="transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)"/></svg>
+              <div class="sring-inner" style="font-size:26px"><span id="ai-score">0</span><small>/ 100</small></div>
+            </div>
+            <div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;margin-bottom:6px" id="ai-lbl">—</div><div style="font-size:13px;color:var(--t2);line-height:1.7" id="ai-desc">Complete tasks to build your score.</div></div>
+          </div>
+        </div>
+        <div class="card"><div class="ct">📌 Focus Areas</div><div id="ai-focus"></div></div>
+      </div>
+      <br>
+      <div class="card"><div class="ct">💡 Recommendations</div><div id="ai-recs"></div></div>
+    </div>
+
+    <!-- ── ADMIN: STUDENTS ── -->
+    <div id="pg-adm-students" class="page">
+      <div class="ph"><div class="ph-left"><div class="pt">👥 Students</div><div class="ps">All registered student accounts and their progress</div></div></div>
+      <div class="g4" id="adm-sum"></div>
+      <div class="card"><div class="ct">🎓 Student Roster</div><div id="adm-stu-list"></div></div>
+    </div>
+
+    <!-- ── ADMIN: ALL TASKS ── -->
+    <div id="pg-adm-tasks" class="page">
+      <div class="ph"><div class="ph-left"><div class="pt">📋 All Tasks</div><div class="ps">Every task across every student</div></div></div>
+      <div class="tc">
+        <input type="text" id="af-q" placeholder="🔍 Search…" oninput="renderAdmTasks()">
+        <select id="af-stu" onchange="renderAdmTasks()"><option value="">All Students</option></select>
+        <select id="af-sub" onchange="renderAdmTasks()"><option value="">All Subjects</option></select>
+        <select id="af-st" onchange="renderAdmTasks()"><option value="">All Status</option><option value="pending">Pending</option><option value="done">Completed</option></select>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>Student</th><th>Task</th><th>Subject</th><th>Priority</th><th>Due</th><th>Type</th><th>Status</th></tr></thead>
+          <tbody id="adm-tasks-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── ADMIN: ASSIGN TASK ── -->
+    <div id="pg-adm-assign" class="page">
+      <div class="ph"><div class="ph-left"><div class="pt">📤 Assign Task</div><div class="ps">Directly assign a task to any student</div></div></div>
+      <div class="card" style="max-width:580px">
+        <div class="ct">➕ Create & Assign Task</div>
+        <div class="fg"><label>Assign To (Student) *</label><select id="as-stu" style="width:100%;padding:11px 15px;background:var(--bg2);border:1px solid var(--gb);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;"><option value="">— Select student —</option></select></div>
+        <div class="fg"><label>Task Title *</label><input type="text" id="as-title" placeholder="e.g. Solve integration problems from Ch.6"></div>
+        <div class="fg">
+          <label>Subject <span style="color:var(--t3);font-weight:400;text-transform:none;letter-spacing:0">(type any subject name)</span></label>
+          <input type="text" id="as-sub" placeholder="e.g. Mathematics, Physics, Biology…" list="sub-list">
+          <datalist id="sub-list"></datalist>
+        </div>
+        <div class="frow">
+          <div class="fg"><label>Priority</label><select id="as-pri"><option value="Medium">🟡 Medium</option><option value="High">🔴 High</option><option value="Low">🟢 Low</option></select></div>
+          <div class="fg"><label>Due Date *</label><input type="date" id="as-due"></div>
+        </div>
+        <div class="fg"><label>Instructions / Notes</label><textarea id="as-notes" rows="3" placeholder="Any instructions for the student…"></textarea></div>
+        <button class="btn pink" onclick="adminAssignTask()">📤 Assign Task to Student</button>
+      </div>
+    </div>
+
+    <!-- ── ADMIN: MANAGE USERS ── -->
+    <div id="pg-adm-manage" class="page">
+      <div class="ph">
+        <div class="ph-left"><div class="pt">⚙️ Manage Students</div><div class="ps">Reset passwords, delete student accounts</div></div>
+        <div class="ph-right"><button class="btn sm red" onclick="confirmClearAll()">🗑 Clear All Student Data</button></div>
+      </div>
+      <div class="card"><div class="ct">🎓 Student Accounts</div><div id="manage-body"></div></div>
+    </div>
+
+    <!-- ── ADMIN: ADMIN ACCOUNTS ── -->
+    <div id="pg-adm-admins" class="page">
+      <div class="ph">
+        <div class="ph-left"><div class="pt">👑 Admin Accounts</div><div class="ps">Manage all administrator accounts</div></div>
+        <div class="ph-right"><button class="btn sm pink" onclick="openAddAdmin()">＋ Add New Admin</button></div>
+      </div>
+      <div class="card"><div class="ct">👑 All Administrators</div><div id="admins-body"></div></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ─── MODAL: ADD TASK ─── -->
+<div class="overlay" id="M-task" onclick="closeOv(event,'M-task')">
+  <div class="modal">
+    <div class="mhead"><div class="mtit">➕ New Task</div><button class="mcl" onclick="closeM('M-task')">✕</button></div>
+    <div class="fg"><label>Task Title *</label><input type="text" id="nt-title" placeholder="e.g. Complete chapter 5 exercises"></div>
+    <div class="fg">
+      <label>Subject <span style="color:var(--t3);font-weight:400;text-transform:none;letter-spacing:0">(type any name)</span></label>
+      <input type="text" id="nt-sub" placeholder="e.g. Mathematics, Physics, Literature…" list="nt-sub-list">
+      <datalist id="nt-sub-list"></datalist>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Priority</label><select id="nt-pri"><option value="Medium">🟡 Medium</option><option value="High">🔴 High</option><option value="Low">🟢 Low</option></select></div>
+      <div class="fg"><label>Due Date *</label><input type="date" id="nt-due"></div>
+    </div>
+    <div class="fg"><label>Notes</label><textarea id="nt-notes" rows="2" placeholder="Optional details…"></textarea></div>
+    <div style="display:flex;gap:9px"><button class="btn" onclick="addTask()">Add Task</button><button class="btn sec" onclick="closeM('M-task')">Cancel</button></div>
+  </div>
+</div>
+
+<!-- ─── MODAL: STUDENT DETAIL (Admin) ─── -->
+<div class="overlay" id="M-stu" onclick="closeOv(event,'M-stu')">
+  <div class="modal xl">
+    <div class="mhead"><div class="mtit" id="stu-dtit">Student Detail</div><button class="mcl" onclick="closeM('M-stu')">✕</button></div>
+    <div id="stu-dbody"></div>
+  </div>
+</div>
+
+<!-- ─── MODAL: RESET PASSWORD (Admin) ─── -->
+<div class="overlay" id="M-reset" onclick="closeOv(event,'M-reset')">
+  <div class="modal" style="max-width:420px">
+    <div class="mhead"><div class="mtit">🔑 Reset Password</div><button class="mcl" onclick="closeM('M-reset')">✕</button></div>
+    <div style="margin-bottom:14px;font-size:13px;color:var(--t2)">Setting new password for: <strong id="rst-nm" style="color:var(--text)"></strong></div>
+    <div class="fg">
+      <label>New Password</label>
+      <div class="iw"><input type="password" id="rst-p" placeholder="Min 6 chars, 1 uppercase, 1 number"><button class="eye" onclick="epw('rst-p',this)">👁</button></div>
+    </div>
+    <div class="fg">
+      <label>Confirm Password</label>
+      <div class="iw"><input type="password" id="rst-p2" placeholder="Re-enter new password"><button class="eye" onclick="epw('rst-p2',this)">👁</button></div>
+    </div>
+    <div class="alert-box err" id="rst-err"></div>
+    <div style="display:flex;gap:9px"><button class="btn" onclick="doReset()">Save Password</button><button class="btn sec" onclick="closeM('M-reset')">Cancel</button></div>
+  </div>
+</div>
+
+<!-- ─── MODAL: ADD NEW ADMIN ─── -->
+<div class="overlay" id="M-addadmin" onclick="closeOv(event,'M-addadmin')">
+  <div class="modal" style="max-width:480px">
+    <div class="mhead"><div class="mtit">👑 Add New Admin</div><button class="mcl" onclick="closeM('M-addadmin')">✕</button></div>
+    <div style="padding:12px 14px;background:rgba(244,114,182,.08);border:1px solid rgba(244,114,182,.22);border-radius:10px;font-size:13px;color:var(--a3);margin-bottom:18px">
+      ⚠️ Admins have full access to all student data, task assignment, and account management.
+    </div>
+    <div class="alert-box err" id="aa-err"></div>
+    <div class="frow">
+      <div class="fg"><label>First Name</label><input type="text" id="aa-fn" placeholder="John"></div>
+      <div class="fg"><label>Last Name</label><input type="text" id="aa-ln" placeholder="Smith"></div>
+    </div>
+    <div class="fg"><label>Username</label><input type="text" id="aa-u" placeholder="jsmith_admin"></div>
+    <div class="fg"><label>Email</label><input type="email" id="aa-em" placeholder="jsmith@school.edu"></div>
+    <div class="fg">
+      <label>Password</label>
+      <div class="iw"><input type="password" id="aa-p" placeholder="Min 6 chars, 1 uppercase, 1 number"><button class="eye" onclick="epw('aa-p',this)">👁</button></div>
+    </div>
+    <div class="fg">
+      <label>Confirm Password</label>
+      <div class="iw"><input type="password" id="aa-p2" placeholder="Re-enter password"><button class="eye" onclick="epw('aa-p2',this)">👁</button></div>
+    </div>
+    <div style="display:flex;gap:9px"><button class="btn pink" onclick="doAddAdmin()">👑 Create Admin Account</button><button class="btn sec" onclick="closeM('M-addadmin')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtDate(d){ if(!d) return ''; return new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
+function today(){ return new Date().toISOString().split('T')[0]; }
+function nowTs(){ return Date.now(); }
+
+let toastT;
+function toast(msg, err=false){
+  const el=$('toast');
+  el.textContent=msg;
+  el.className='toast sh'+(err?' er':'');
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>el.className='toast',3200);
+}
+
+function epw(id,btn){
+  const i=$(id);
+  i.type=i.type==='password'?'text':'password';
+  btn.textContent=i.type==='text'?'🙈':'👁';
+}
+
+// ════════════════════════════════════════════
+//  STORAGE API — per-user isolated
+// ════════════════════════════════════════════
+function getUsers(){ return JSON.parse(localStorage.getItem('so_users')||'{}'); }
+function saveUsers(u){ localStorage.setItem('so_users',JSON.stringify(u)); }
+function getTasks(uname){ return JSON.parse(localStorage.getItem('so_tasks_'+uname)||'[]'); }
+function saveTasks(uname,arr){ localStorage.setItem('so_tasks_'+uname,JSON.stringify(arr)); }
+function getSession(){ try{ return JSON.parse(localStorage.getItem('so_sess')); }catch{ return null; }}
+function setSession(u){ localStorage.setItem('so_sess',JSON.stringify({u,t:Date.now()})); }
+function clearSession(){ localStorage.removeItem('so_sess'); }
+
+// Simple non-crypto hash (demo purposes — no server)
+function hash(s){
+  let h=5381;
+  for(let i=0;i<s.length;i++) h=(h*33)^s.charCodeAt(i);
+  return (h>>>0).toString(36);
+}
+
+function validatePw(pw){
+  if(pw.length<6) return 'Password must be at least 6 characters.';
+  if(!/[A-Z]/.test(pw)) return 'Password must contain at least one uppercase letter.';
+  if(!/[0-9]/.test(pw)) return 'Password must contain at least one number.';
+  return null;
+}
+
+// ════════════════════════════════════════════
+//  SEED DEMO DATA
+// ════════════════════════════════════════════
+(function seed(){
+  const users = getUsers();
+  const fmt = n => { const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().split('T')[0]; };
+  const r = ()=>Math.random()>.45;
+
+  if(!users.admin){
+    users.admin={hash:hash('Admin@123'),fn:'System',ln:'Admin',email:'admin@studyos.app',role:'admin',createdAt:new Date().toISOString()};
+  }
+
+  const demos=[
+    {u:'alice',fn:'Alice',ln:'Chen',email:'alice@school.edu',
+     tasks:[
+       {id:1,title:'Calculus Assignment — Derivatives Ch.7',subject:'Mathematics',priority:'High',due:fmt(1),notes:'Focus on chain rule',completed:false,assigned:false},
+       {id:2,title:'Read "The Great Gatsby" Ch.5-7',subject:'English Literature',priority:'Medium',due:fmt(2),notes:'',completed:false,assigned:false},
+       {id:3,title:'Chemistry Lab Report',subject:'Chemistry',priority:'High',due:fmt(0),notes:'Include all observations',completed:r(),assigned:false},
+       {id:4,title:'WWI History Essay',subject:'History',priority:'Medium',due:fmt(3),notes:'',completed:r(),assigned:false},
+       {id:5,title:'Python Linked List Project',subject:'Computer Science',priority:'Low',due:fmt(5),notes:'See lecture 12',completed:r(),assigned:false},
+     ]},
+    {u:'bob',fn:'Bob',ln:'Kumar',email:'bob@school.edu',
+     tasks:[
+       {id:10,title:'Trigonometry Problem Set 4',subject:'Mathematics',priority:'High',due:fmt(1),notes:'',completed:false,assigned:false},
+       {id:11,title:'Physics — Optics Notes',subject:'Physics',priority:'Medium',due:fmt(2),notes:'',completed:r(),assigned:false},
+       {id:12,title:'Shakespeare Essay Draft',subject:'English Literature',priority:'High',due:fmt(0),notes:'',completed:false,assigned:false},
+       {id:13,title:'Geography Map Assignment',subject:'Geography',priority:'Low',due:fmt(4),notes:'',completed:r(),assigned:false},
+     ]},
+    {u:'charlie',fn:'Charlie',ln:'Martinez',email:'charlie@school.edu',
+     tasks:[
+       {id:20,title:'Linear Algebra HW 3',subject:'Mathematics',priority:'Medium',due:fmt(1),notes:'',completed:false,assigned:false},
+       {id:21,title:'Biology — Cell Division Notes',subject:'Biology',priority:'High',due:fmt(2),notes:'',completed:r(),assigned:false},
+       {id:22,title:'French Vocabulary Test Prep',subject:'French',priority:'Medium',due:fmt(3),notes:'Study vocab list A-D',completed:r(),assigned:false},
+       {id:23,title:'Art Portfolio Review',subject:'Art',priority:'Low',due:fmt(5),notes:'',completed:r(),assigned:false},
+     ]},
+  ];
+
+  demos.forEach(({u,fn,ln,email,tasks})=>{
+    if(!users[u]){
+      users[u]={hash:hash('Pass@123'),fn,ln,email,role:'student',createdAt:new Date().toISOString()};
+      saveTasks(u, tasks.map(t=>({...t,createdAt:new Date().toISOString()})));
+    }
+  });
+  saveUsers(users);
+})();
+
+// ════════════════════════════════════════════
+//  AUTH UI
+// ════════════════════════════════════════════
+const ADMIN_SECRET = 'TASKMANAGER@PAVI';
+let registerRole = 'student';
+
+function pickRole(role){
+  registerRole = role;
+  const stuEl = $('rp-stu'), admEl = $('rp-adm');
+  if(role === 'student'){
+    stuEl.style.border = '2px solid var(--accent)';
+    stuEl.style.background = 'rgba(74,222,128,.08)';
+    stuEl.querySelector('div:last-child').style.color = 'var(--accent)';
+    admEl.style.border = '2px solid var(--gb)';
+    admEl.style.background = 'transparent';
+    admEl.querySelector('div:last-child').style.color = 'var(--t2)';
+    $('fg-secret').style.display = 'none';
+    $('reg-btn').textContent = 'Create Student Account →';
+  } else {
+    admEl.style.border = '2px solid var(--a3)';
+    admEl.style.background = 'rgba(244,114,182,.08)';
+    admEl.querySelector('div:last-child').style.color = 'var(--a3)';
+    stuEl.style.border = '2px solid var(--gb)';
+    stuEl.style.background = 'transparent';
+    stuEl.querySelector('div:last-child').style.color = 'var(--t2)';
+    $('fg-secret').style.display = 'block';
+    $('reg-btn').textContent = 'Create Admin Account →';
+  }
+}
+
+function switchTab(mode){
+  $('P-login').style.display = mode==='login'?'block':'none';
+  $('P-reg').style.display   = mode==='register'?'block':'none';
+  $('tab-li').className  = 'auth-tab'+(mode==='login'?' on':'');
+  $('tab-reg').className = 'auth-tab'+(mode==='register'?' on':'');
+}
+
+function showA(id,msg,type='err'){
+  const el=$(id);
+  el.textContent=msg;
+  el.className='alert-box '+type+' vis';
+}
+function hideA(id){ $(id).className='alert-box err'; }
+
+function chkUser(inp){
+  const u=inp.value.trim().toLowerCase();
+  const taken=!!getUsers()[u];
+  $('r-u-err').className='ferr'+(taken&&u?' vis':'');
+}
+
+function chkStr(inp){
+  const v=inp.value;
+  let s=0;
+  if(v.length>=6)s++;if(v.length>=10)s++;
+  if(/[A-Z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;
+  const cols=['#f87171','#f87171','#fbbf24','#4ade80','#22d3ee'];
+  const lbls=['Too short','Weak','Fair','Strong','Very strong'];
+  $('pwf').style.width=(s/5*100)+'%';
+  $('pwf').style.background=cols[s-1]||'var(--bg3)';
+  $('pwh').textContent=s>0?lbls[s-1]:'Enter a password';
+}
+
+function doLogin(){
+  hideA('li-err');
+  const uname=$('li-u').value.trim().toLowerCase();
+  const pw=$('li-p').value;
+  if(!uname||!pw){ showA('li-err','Please fill in all fields.'); return; }
+  const users=getUsers();
+  const user=users[uname];
+  if(!user){ showA('li-err','Account not found. Please register first.'); return; }
+  if(user.hash!==hash(pw)){ showA('li-err','Incorrect password. Please try again.'); return; }
+  setSession(uname);
+  bootApp(uname,user);
+}
+
+function doRegister(){
+  hideA('reg-err'); hideA('reg-ok');
+  const fn=$('r-fn').value.trim();
+  const ln=$('r-ln').value.trim();
+  const uname=$('r-u').value.trim().toLowerCase();
+  const email=$('r-em').value.trim();
+  const pw=$('r-p').value;
+  const pw2=$('r-p2').value;
+  if(!fn||!ln||!uname||!email||!pw){ showA('reg-err','All fields are required.'); return; }
+  if(!/^[a-z0-9_]{3,24}$/.test(uname)){ showA('reg-err','Username: 3–24 chars, letters/numbers/underscore only.'); return; }
+  const users=getUsers();
+  if(users[uname]){ showA('reg-err','Username already taken. Please choose another.'); return; }
+  const pErr=validatePw(pw);
+  if(pErr){ showA('reg-err',pErr); return; }
+  if(pw!==pw2){ showA('reg-err','Passwords do not match.'); return; }
+
+  // Admin secret key check
+  if(registerRole === 'admin'){
+    const secret = $('r-secret').value.trim();
+    if(!secret){ showA('reg-err','Admin secret key is required.'); return; }
+    if(secret !== ADMIN_SECRET){ showA('reg-err','Invalid admin secret key.'); return; }
+  }
+
+  users[uname]={hash:hash(pw),fn,ln,email,role:registerRole,createdAt:new Date().toISOString()};
+  saveUsers(users);
+  const roleLabel = registerRole === 'admin' ? 'Admin' : 'Student';
+  showA('reg-ok',`${roleLabel} account created! You can now sign in.`,'ok');
+  setTimeout(()=>{ switchTab('login'); $('li-u').value=uname; registerRole='student'; pickRole('student'); },1600);
+}
+
+function doLogout(){
+  clearSession();
+  currentUser=null; currentRole=null; myTasks=[];
+  Object.values(charts).forEach(c=>{ try{c.destroy();}catch{} });
+  charts={};
+  $('app').style.display='none';
+  $('S-auth').style.display='flex';
+  $('li-u').value=''; $('li-p').value='';
+  switchTab('login');
+}
+
+// ════════════════════════════════════════════
+//  APP STATE
+// ════════════════════════════════════════════
+let currentUser=null, currentRole=null, myTasks=[], charts={};
+let resetTargetUser=null;
+
+// ════════════════════════════════════════════
+//  BOOT
+// ════════════════════════════════════════════
+function bootApp(uname, userObj){
+  currentUser=uname; currentRole=userObj.role;
+  myTasks=getTasks(uname);
+
+  $('S-auth').style.display='none';
+  $('app').style.display='block';
+
+  const isAdm=currentRole==='admin';
+  const dispName=userObj.fn+' '+userObj.ln;
+  const initials=(userObj.fn[0]||'?')+(userObj.ln[0]||'');
+
+  const av=$('sb-av');
+  av.textContent=initials.toUpperCase();
+  av.className='ava '+(isAdm?'adm':'stu');
+  $('sb-nm').textContent=dispName;
+  const rl=$('sb-rl');
+  rl.textContent=isAdm?'Administrator':'Student';
+  rl.className='uc-role '+(isAdm?'a':'s');
+
+  $('nav-stu').style.display=isAdm?'none':'block';
+  $('nav-adm').style.display=isAdm?'block':'none';
+
+  if(!isAdm){
+    // set default due date
+    const dd=new Date(); dd.setDate(dd.getDate()+1);
+    $('nt-due').value=dd.toISOString().split('T')[0];
+    // seed subject datalist
+    updateSubjectDatalist();
+    const h=new Date().getHours();
+    const greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+    $('dash-greet').textContent=greet+', '+userObj.fn+'! 👋';
+    nav('dashboard');
+  } else {
+    populateAdminFilters();
+    nav('adm-students');
+  }
+}
+
+// ════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════
+function nav(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('on'));
+  const pg=$('pg-'+page);
+  if(pg) pg.classList.add('on');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if((n.getAttribute('onclick')||'').includes("'"+page+"'")) n.classList.add('on');
+  });
+  if(page==='dashboard') renderDash();
+  else if(page==='tasks') renderTasks();
+  else if(page==='planner') renderPlanner();
+  else if(page==='analytics') renderAnalytics();
+  else if(page==='ai') renderAI();
+  else if(page==='adm-students') renderAdmStudents();
+  else if(page==='adm-tasks'){ populateAdminFilters(); renderAdmTasks(); }
+  else if(page==='adm-assign') renderAdmAssign();
+  else if(page==='adm-manage') renderAdmManage();
+  else if(page==='adm-admins') renderAdmAdmins();
+}
+
+// ════════════════════════════════════════════
+//  SUBJECT HELPERS
+// ════════════════════════════════════════════
+function getMySubjects(){
+  const subs=new Set(myTasks.map(t=>t.subject).filter(Boolean));
+  return [...subs];
+}
+
+function updateSubjectDatalist(){
+  const subs=getMySubjects();
+  // All subjects across all users for admin assign
+  const users=getUsers();
+  Object.keys(users).forEach(u=>{
+    if(users[u].role==='student') getTasks(u).forEach(t=>{ if(t.subject) subs.push(t.subject); });
+  });
+  const unique=[...new Set(subs)];
+  const lists=['nt-sub-list','sub-list'];
+  lists.forEach(lid=>{
+    const dl=$(lid);
+    if(dl){ dl.innerHTML=unique.map(s=>`<option value="${esc(s)}">`).join(''); }
+  });
+  // Update student task filter subject dropdown
+  const tf=$('tf-sub');
+  if(tf){
+    const myS=getMySubjects();
+    tf.innerHTML='<option value="">All Subjects</option>'+myS.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  }
+}
+
+function subjectColor(sub){
+  // deterministic color from subject name
+  const palette=['#60a5fa','#34d399','#f472b6','#fb923c','#a78bfa','#22d3ee','#fbbf24','#4ade80','#f87171','#818cf8'];
+  let h=0; for(let i=0;i<sub.length;i++) h=(h*31+sub.charCodeAt(i))&0xffff;
+  return palette[h%palette.length];
+}
+
+// ════════════════════════════════════════════
+//  TASK HELPERS
+// ════════════════════════════════════════════
+function saveMyTasks(){ saveTasks(currentUser, myTasks); }
+function getScore(){
+  if(!myTasks.length) return 0;
+  const done=myTasks.filter(t=>t.completed).length;
+  const ov=myTasks.filter(t=>!t.completed&&t.due&&t.due<today()).length;
+  return Math.max(0,Math.min(100,Math.round((done/myTasks.length)*100)-ov*5));
+}
+
+function taskHTML(t, compact=false, showOwner=false, ownerName=''){
+  const isOv=!t.completed&&t.due&&t.due<today();
+  const priClass=t.priority==='High'?'hi':t.priority==='Low'?'lo':'med';
+  const sc=subjectColor(t.subject||'Other');
+  return `<div class="ti${t.completed?' done':''}${t.assigned?' assigned-badge':''}">
+    <div class="tck" onclick="${showOwner?'':('toggleTask('+t.id+')')}">
+      ${t.completed?'✓':''}
+    </div>
+    <div class="tinfo">
+      <div class="ttl" title="${esc(t.title)}">${esc(t.title)}</div>
+      <div class="tmeta">
+        ${showOwner?`<span class="tag" style="color:var(--a3)">👤 ${esc(ownerName)}</span>`:''}
+        <span class="tag" style="color:${sc};border-color:${sc}44;background:${sc}15">${esc(t.subject||'—')}</span>
+        <span class="tag ${priClass}">${t.priority}</span>
+        ${t.assigned?'<span class="tag asgn">📤 Assigned by Admin</span>':''}
+        ${t.notes?'<span class="tag">📝</span>':''}
+      </div>
+    </div>
+    <div class="tdue${isOv?' ov':''}">📅 ${fmtDate(t.due)}${isOv?' ⚠':''}</div>
+    ${!compact&&!showOwner?`<div class="tacts">
+      ${!t.assigned?`<button class="ibt del" onclick="deleteTask(${t.id})" title="Delete">🗑</button>`:''}
+    </div>`:''}
+  </div>`;
+}
+
+// ════════════════════════════════════════════
+//  STUDENT: ADD / TOGGLE / DELETE
+// ════════════════════════════════════════════
+function openAddTask(){
+  $('nt-title').value='';
+  $('nt-sub').value='';
+  $('nt-notes').value='';
+  $('nt-pri').value='Medium';
+  updateSubjectDatalist();
+  openM('M-task');
+  setTimeout(()=>$('nt-title').focus(),120);
+}
+
+function addTask(){
+  const title=$('nt-title').value.trim();
+  const sub=$('nt-sub').value.trim();
+  if(!title){ toast('Please enter a task title.',true); return; }
+  if(!sub){ toast('Please enter a subject name.',true); return; }
+  const t={
+    id:Date.now(),
+    title,
+    subject:sub,
+    priority:$('nt-pri').value,
+    due:$('nt-due').value,
+    notes:$('nt-notes').value.trim(),
+    completed:false,
+    assigned:false,
+    createdAt:new Date().toISOString()
+  };
+  myTasks.unshift(t);
+  saveMyTasks();
+  updateSubjectDatalist();
+  closeM('M-task');
+  toast('✅ Task added!');
+  renderTasks(); renderDash();
+}
+
+function toggleTask(id){
+  const t=myTasks.find(x=>x.id===id);
+  if(t){ t.completed=!t.completed; saveMyTasks(); }
+  renderTasks(); renderDash();
+}
+
+function deleteTask(id){
+  myTasks=myTasks.filter(x=>x.id!==id);
+  saveMyTasks();
+  updateSubjectDatalist();
+  toast('🗑 Task deleted');
+  renderTasks(); renderDash();
+}
+
+// ════════════════════════════════════════════
+//  STUDENT: DASHBOARD
+// ════════════════════════════════════════════
+function renderDash(){
+  const td=today();
+  const total=myTasks.length;
+  const done=myTasks.filter(t=>t.completed).length;
+  const pending=total-done;
+  const ov=myTasks.filter(t=>!t.completed&&t.due&&t.due<td).length;
+
+  $('dash-stats').innerHTML=`
+    <div class="sc"><div class="sl">Total Tasks</div><div class="sv">${total}</div><div class="ss">all subjects</div></div>
+    <div class="sc"><div class="sl">Completed</div><div class="sv" style="color:var(--accent)">${done}</div><div class="ss">great work!</div></div>
+    <div class="sc"><div class="sl">Pending</div><div class="sv" style="color:var(--yellow)">${pending}</div><div class="ss">keep going</div></div>
+    <div class="sc"><div class="sl">Overdue</div><div class="sv" style="color:var(--red)">${ov}</div><div class="ss">needs action</div></div>
+  `;
+
+  const pct=total?Math.round((done/total)*100):0;
+  $('arc-pct').textContent=pct+'%';
+  $('arc-bar').style.width=pct+'%';
+  $('arc-s').style.strokeDashoffset=251-(251*pct/100);
+  const scoreLbls=[['Getting Started','#888'],['Keep Going','var(--yellow)'],['Good Progress','var(--a2)'],['Almost There','var(--accent)'],['Excellent!','var(--accent)']];
+  const sl=scoreLbls[Math.min(4,Math.floor(pct/20))];
+  $('arc-lbl').textContent=sl[0]; $('arc-lbl').style.color=sl[1];
+
+  const upcoming=myTasks.filter(t=>!t.completed&&t.due&&t.due>=td).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3);
+  $('dash-upcoming').innerHTML=upcoming.length?upcoming.map(t=>taskHTML(t,true)).join('')
+    :`<div class="empty"><div class="ei">🎉</div><p>No upcoming deadlines</p></div>`;
+
+  const recent=myTasks.slice(0,4);
+  $('dash-recent').innerHTML=recent.length?recent.map(t=>taskHTML(t)).join('')
+    :`<div class="empty"><div class="ei">📭</div><p>No tasks yet — add your first!</p></div>`;
+}
+
+// ════════════════════════════════════════════
+//  STUDENT: TASKS PAGE
+// ════════════════════════════════════════════
+function renderTasks(){
+  const q=($('tf-q')?.value||'').toLowerCase();
+  const sub=$('tf-sub')?.value||'';
+  const pri=$('tf-pri')?.value||'';
+  const st=$('tf-st')?.value||'';
+  const filtered=myTasks.filter(t=>{
+    const mq=!q||t.title.toLowerCase().includes(q)||t.subject.toLowerCase().includes(q);
+    const ms=!sub||t.subject===sub;
+    const mp=!pri||t.priority===pri;
+    const mst=!st||(st==='done'?t.completed:!t.completed);
+    return mq&&ms&&mp&&mst;
+  });
+  $('tasks-list').innerHTML=filtered.length?filtered.map(t=>taskHTML(t)).join('')
+    :`<div class="empty"><div class="ei">🔍</div><p>No tasks match your filters</p></div>`;
+}
+
+// ════════════════════════════════════════════
+//  STUDENT: PLANNER
+// ════════════════════════════════════════════
+function renderPlanner(){
+  const td=today();
+  let html='';
+  for(let i=0;i<7;i++){
+    const d=new Date(); d.setDate(d.getDate()+i);
+    const key=d.toISOString().split('T')[0];
+    const isToday=key===td;
+    const dayTasks=myTasks.filter(t=>t.due===key);
+    const lbl=d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+    html+=`<div style="margin-bottom:20px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px${isToday?';color:var(--accent)':''}">${lbl}</span>
+        ${isToday?'<span class="badge green">Today</span>':''}
+        <span class="badge blue">${dayTasks.length} task${dayTasks.length!==1?'s':''}</span>
+      </div>
+      <div class="tl">${dayTasks.length?dayTasks.map(t=>taskHTML(t)).join(''):'<div style="padding:10px;color:var(--t3);font-size:13px">No tasks due</div>'}</div>
+    </div>`;
+  }
+  $('planner-body').innerHTML=html;
+}
+
+// ════════════════════════════════════════════
+//  STUDENT: ANALYTICS
+// ════════════════════════════════════════════
+function renderAnalytics(){
+  const done=myTasks.filter(t=>t.completed).length;
+  const total=myTasks.length;
+  const pct=total?Math.round((done/total)*100):0;
+  const hDone=myTasks.filter(t=>t.completed&&t.priority==='High').length;
+  const subs=[...new Set(myTasks.map(t=>t.subject))];
+  const avg=subs.length?Math.round(total/subs.length):0;
+
+  $('a-stats').innerHTML=`
+    <div class="sc"><div class="sl">Completion Rate</div><div class="sv">${pct}%</div></div>
+    <div class="sc"><div class="sl">High Priority Done</div><div class="sv">${hDone}</div></div>
+    <div class="sc"><div class="sl">Subjects Active</div><div class="sv">${subs.length}</div></div>
+    <div class="sc"><div class="sl">Avg / Subject</div><div class="sv">${avg}</div></div>
+  `;
+
+  const isDark=document.documentElement.getAttribute('data-theme')!=='light';
+  const gc=isDark?'rgba(255,255,255,.05)':'rgba(0,0,0,.05)';
+  const tc=isDark?'#7a8599':'#4a5568';
+  Chart.defaults.color=tc; Chart.defaults.borderColor=gc;
+
+  dc('c-donut'); charts['c-donut']=new Chart($('ch-donut'),{type:'doughnut',data:{labels:['Completed','Pending'],datasets:[{data:[done,total-done],backgroundColor:['#4ade80','#fbbf24'],borderWidth:0,hoverOffset:8}]},options:{cutout:'72%',plugins:{legend:{position:'bottom',labels:{padding:18,usePointStyle:true}}},maintainAspectRatio:false}});
+
+  const subCts={},subDone={};
+  myTasks.forEach(t=>{ subCts[t.subject]=(subCts[t.subject]||0)+1; if(t.completed) subDone[t.subject]=(subDone[t.subject]||0)+1; });
+  const subKeys=Object.keys(subCts);
+  dc('c-bar'); charts['c-bar']=new Chart($('ch-bar'),{type:'bar',data:{labels:subKeys,datasets:[{label:'Total',data:subKeys.map(s=>subCts[s]),backgroundColor:subKeys.map(s=>subjectColor(s)+'55'),borderRadius:5},{label:'Done',data:subKeys.map(s=>subDone[s]||0),backgroundColor:subKeys.map(s=>subjectColor(s)),borderRadius:5}]},options:{plugins:{legend:{position:'top',labels:{usePointStyle:true}}},scales:{y:{ticks:{stepSize:1}}},maintainAspectRatio:false}});
+
+  const pCts={High:0,Medium:0,Low:0};
+  myTasks.forEach(t=>pCts[t.priority]++);
+  dc('c-polar'); charts['c-polar']=new Chart($('ch-polar'),{type:'polarArea',data:{labels:['High','Medium','Low'],datasets:[{data:[pCts.High,pCts.Medium,pCts.Low],backgroundColor:['rgba(248,113,113,.7)','rgba(251,191,36,.7)','rgba(74,222,128,.7)'],borderWidth:0}]},options:{plugins:{legend:{position:'bottom',labels:{usePointStyle:true}}},maintainAspectRatio:false}});
+
+  const td2=today();
+  const tlbls=[],tcnts=[];
+  for(let i=0;i<7;i++){
+    const d=new Date(); d.setDate(d.getDate()+i);
+    const k=d.toISOString().split('T')[0];
+    tlbls.push(fmtDate(k));
+    tcnts.push(myTasks.filter(t=>t.due===k).length);
+  }
+  dc('c-line'); charts['c-line']=new Chart($('ch-line'),{type:'line',data:{labels:tlbls,datasets:[{label:'Tasks Due',data:tcnts,borderColor:'#22d3ee',backgroundColor:'rgba(34,211,238,.1)',fill:true,tension:.4,pointRadius:5,pointBackgroundColor:'#22d3ee'}]},options:{plugins:{legend:{display:false}},scales:{y:{ticks:{stepSize:1}}},maintainAspectRatio:false}});
+}
+
+function dc(k){ if(charts[k]){ try{charts[k].destroy();}catch{} delete charts[k]; } }
+
+// ════════════════════════════════════════════
+//  STUDENT: AI
+// ════════════════════════════════════════════
+const SUGG_DB=[
+  {ico:'⏰',col:'#fbbf24',msg:'<strong>Time-block your sessions.</strong> Use 45-minute focused blocks then 10-minute breaks (Pomodoro). This dramatically reduces burnout and improves retention.'},
+  {ico:'📚',col:'#60a5fa',msg:'<strong>Tackle hardest tasks first.</strong> Start with your highest-priority item each morning while mental energy is at its peak.'},
+  {ico:'🎯',col:'#f472b6',msg:'<strong>Break large tasks into steps.</strong> Split overwhelming tasks into 3–5 concrete actions. Momentum from small wins builds confidence.'},
+  {ico:'📝',col:'#34d399',msg:'<strong>Weekly reflection habit.</strong> Every Sunday, spend 10 minutes reviewing completions and setting intentions for the week ahead.'},
+  {ico:'🔋',col:'#a78bfa',msg:'<strong>Protect your energy, not just time.</strong> Study difficult subjects when your energy is highest; save easier tasks for low-energy periods.'},
+  {ico:'🔗',col:'#fb923c',msg:'<strong>Connect cross-subject concepts.</strong> Actively look for patterns between subjects — this deepens long-term understanding significantly.'},
+  {ico:'📊',col:'#22d3ee',msg:'<strong>Use spaced repetition.</strong> Review notes 1 day, 3 days, then 1 week after learning. This is proven to dramatically improve exam recall.'},
+  {ico:'🌙',col:'#818cf8',msg:'<strong>Guard your sleep.</strong> Sleep consolidates memory. 7–9 hours nightly; avoid studying in the final 30 minutes before bed.'},
+  {ico:'🏃',col:'#4ade80',msg:'<strong>Exercise before studying.</strong> Even 15 minutes of physical activity boosts focus, memory, and mood for 2–4 hours.'},
+  {ico:'📵',col:'#f87171',msg:'<strong>Go phone-free during study blocks.</strong> Put your phone in another room — even its presence on the desk reduces cognitive capacity by 10%.'},
+];
+
+function renderAI(){
+  const sc=getScore();
+  const ov=myTasks.filter(t=>!t.completed&&t.due&&t.due<today()).length;
+  const hPend=myTasks.filter(t=>!t.completed&&t.priority==='High').length;
+
+  $('ai-score').textContent=sc;
+  $('arc-big').style.strokeDashoffset=301-(301*sc/100);
+  const lbl=sc>=95?'Academic Star ⭐':sc>=80?'High Performer':sc>=60?'Staying on Track':sc>=40?'Good Progress':sc>=20?'Building Momentum':'Just Starting';
+  const desc={0:'Start adding and completing tasks to build your score!',20:"You're getting going! Try to finish pending tasks before their deadlines.",40:'Nice progress! Focus on high-priority items to boost faster.',60:'Well done! Stay consistent and watch the overdue count.',80:"Excellent habits! You're in the top tier of productive students.",95:"Outstanding! Keep inspiring others with your academic discipline."};
+  $('ai-lbl').textContent=lbl;
+  $('ai-desc').textContent=[...Object.entries(desc)].reverse().find(([v])=>sc>=+v)?.[1]||desc[0];
+
+  const pending=[...new Set(myTasks.filter(t=>!t.completed).map(t=>t.subject))];
+  const ovSubs=[...new Set(myTasks.filter(t=>!t.completed&&t.due&&t.due<today()).map(t=>t.subject))];
+  $('ai-focus').innerHTML=pending.length
+    ?pending.map(s=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--gb)"><span style="font-size:13px;color:${subjectColor(s)}">${esc(s)}</span><div style="display:flex;gap:7px"><span class="tag">${myTasks.filter(t=>t.subject===s&&!t.completed).length} pending</span>${ovSubs.includes(s)?'<span class="tag hi">Overdue!</span>':''}</div></div>`).join('')
+    :'<p style="color:var(--t3);font-size:13px">All caught up! 🎉</p>';
+
+  let pool=[...SUGG_DB];
+  if(ov>0) pool.unshift({ico:'🚨',col:'#f87171',msg:`<strong>You have ${ov} overdue task${ov>1?'s':''}.</strong> Address them now — late tasks compound stress and drag down your score. Block one hour today to catch up.`});
+  if(hPend>2) pool.unshift({ico:'🔥',col:'#fb923c',msg:`<strong>${hPend} high-priority tasks are waiting.</strong> Don't let urgency stack up. Pick the two most critical and commit to finishing them tomorrow.`});
+  if(sc>=80) pool.unshift({ico:'🌟',col:'#fbbf24',msg:"<strong>You're in top form!</strong> Consider getting ahead on upcoming assignments or helping classmates to maintain your momentum."});
+
+  const picks=pool.sort(()=>Math.random()-.5).slice(0,5);
+  $('ai-recs').innerHTML=picks.map(s=>`<div class="sugc"><div class="sugi" style="background:${s.col}1a">${s.ico}</div><div class="sugt">${s.msg}</div></div>`).join('');
+}
+
+// ════════════════════════════════════════════
+//  ADMIN: STUDENTS PAGE
+// ════════════════════════════════════════════
+function renderAdmStudents(){
+  const users=getUsers();
+  const stuKeys=Object.keys(users).filter(u=>users[u].role==='student');
+  const td=today();
+
+  let totalTasks=0,totalDone=0,totalOv=0;
+  stuKeys.forEach(u=>{ const t=getTasks(u); totalTasks+=t.length; totalDone+=t.filter(x=>x.completed).length; totalOv+=t.filter(x=>!x.completed&&x.due&&x.due<td).length; });
+
+  $('adm-sum').innerHTML=`
+    <div class="sc"><div class="sl">Students</div><div class="sv">${stuKeys.length}</div><div class="ss">registered</div></div>
+    <div class="sc"><div class="sl">Total Tasks</div><div class="sv">${totalTasks}</div><div class="ss">across all</div></div>
+    <div class="sc"><div class="sl">Completed</div><div class="sv" style="color:var(--accent)">${totalDone}</div><div class="ss">system-wide</div></div>
+    <div class="sc"><div class="sl">Overdue</div><div class="sv" style="color:var(--red)">${totalOv}</div><div class="ss">need attention</div></div>
+  `;
+
+  $('adm-stu-list').innerHTML=stuKeys.length?stuKeys.map(u=>{
+    const usr=users[u];
+    const tasks=getTasks(u);
+    const done=tasks.filter(t=>t.completed).length;
+    const pct=tasks.length?Math.round((done/tasks.length)*100):0;
+    const ov=tasks.filter(t=>!t.completed&&t.due&&t.due<td).length;
+    return `<div class="stu-card">
+      <div class="stu-left">
+        <div class="ava stu">${(usr.fn[0]+usr.ln[0]).toUpperCase()}</div>
+        <div>
+          <div style="font-weight:600;font-size:14px">${esc(usr.fn+' '+usr.ln)}</div>
+          <div class="stu-meta">@${esc(u)} · ${esc(usr.email)}</div>
+          <div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap">
+            ${ov>0?`<span class="badge red">⚠ ${ov} overdue</span>`:'<span class="badge green">✓ On track</span>'}
+            <span class="badge blue">${pct}% done</span>
+          </div>
+        </div>
+      </div>
+      <div class="stu-stats">
+        <div class="mstat"><div class="mv">${tasks.length}</div><div class="ml">Total</div></div>
+        <div class="mstat"><div class="mv" style="color:var(--accent)">${done}</div><div class="ml">Done</div></div>
+        <div class="mstat"><div class="mv" style="color:var(--yellow)">${tasks.length-done}</div><div class="ml">Pending</div></div>
+      </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <button class="btn sm blue" onclick="openStuDetail('${u}')">👁 View Tasks</button>
+        <button class="btn sm pink" onclick="quickAssign('${u}')">📤 Assign Task</button>
+      </div>
+    </div>`;
+  }).join('')
+  :`<div class="empty"><div class="ei">👥</div><p>No students registered yet</p></div>`;
+}
+
+// ── Student Detail Modal ──
+function openStuDetail(uname){
+  const users=getUsers();
+  const usr=users[uname];
+  const tasks=getTasks(uname);
+  const td=today();
+  const done=tasks.filter(t=>t.completed).length;
+  const ov=tasks.filter(t=>!t.completed&&t.due&&t.due<td).length;
+  const pct=tasks.length?Math.round((done/tasks.length)*100):0;
+
+  $('stu-dtit').textContent=`${usr.fn} ${usr.ln} — Task Details`;
+  $('stu-dbody').innerHTML=`
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:18px">
+      <div class="sc" style="flex:1;min-width:120px;padding:14px"><div class="sl">Total</div><div class="sv" style="font-size:22px">${tasks.length}</div></div>
+      <div class="sc" style="flex:1;min-width:120px;padding:14px"><div class="sl">Done</div><div class="sv" style="font-size:22px;color:var(--accent)">${done}</div></div>
+      <div class="sc" style="flex:1;min-width:120px;padding:14px"><div class="sl">Pending</div><div class="sv" style="font-size:22px;color:var(--yellow)">${tasks.length-done}</div></div>
+      <div class="sc" style="flex:1;min-width:120px;padding:14px"><div class="sl">Overdue</div><div class="sv" style="font-size:22px;color:var(--red)">${ov}</div></div>
+    </div>
+    <div style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px"><span>Completion Rate</span><strong>${pct}%</strong></div>
+      <div class="pb"><div class="pf" style="width:${pct}%"></div></div>
+    </div>
+    <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;margin-bottom:12px;color:var(--t2);text-transform:uppercase;letter-spacing:.06em">All Tasks</div>
+    <div class="tl" style="max-height:400px;overflow-y:auto">
+      ${tasks.length?tasks.map(t=>{
+        const isOv=!t.completed&&t.due&&t.due<td;
+        const sc2=subjectColor(t.subject||'Other');
+        const priC=t.priority==='High'?'hi':t.priority==='Low'?'lo':'med';
+        return `<div class="ti${t.completed?' done':''}${t.assigned?' assigned-badge':''}">
+          <div class="tck">${t.completed?'✓':''}</div>
+          <div class="tinfo">
+            <div class="ttl">${esc(t.title)}</div>
+            <div class="tmeta">
+              <span class="tag" style="color:${sc2};border-color:${sc2}44;background:${sc2}15">${esc(t.subject||'—')}</span>
+              <span class="tag ${priC}">${t.priority}</span>
+              ${t.assigned?'<span class="tag asgn">📤 Admin Assigned</span>':''}
+            </div>
+            ${t.notes?`<div style="font-size:12px;color:var(--t2);margin-top:4px">📝 ${esc(t.notes)}</div>`:''}
+          </div>
+          <div class="tdue${isOv?' ov':''}">📅 ${fmtDate(t.due)}${isOv?' ⚠':''}</div>
+          <span class="badge ${t.completed?'green':'yellow'}" style="flex-shrink:0">${t.completed?'Done':'Pending'}</span>
+        </div>`;
+      }).join(''):`<div class="empty"><div class="ei">📭</div><p>No tasks yet</p></div>`}
+    </div>
+  `;
+  openM('M-stu');
+}
+
+// ════════════════════════════════════════════
+//  ADMIN: ALL TASKS
+// ════════════════════════════════════════════
+function populateAdminFilters(){
+  const users=getUsers();
+  const stuKeys=Object.keys(users).filter(u=>users[u].role==='student');
+
+  const afs=$('af-stu');
+  if(afs){ afs.innerHTML='<option value="">All Students</option>'+stuKeys.map(u=>`<option value="${u}">${esc(users[u].fn+' '+users[u].ln)}</option>`).join(''); }
+
+  // Collect all subjects
+  const allSubs=new Set();
+  stuKeys.forEach(u=>getTasks(u).forEach(t=>{ if(t.subject) allSubs.add(t.subject); }));
+  const afSub=$('af-sub');
+  if(afSub){ afSub.innerHTML='<option value="">All Subjects</option>'+[...allSubs].map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join(''); }
+}
+
+function renderAdmTasks(){
+  const users=getUsers();
+  const stuKeys=Object.keys(users).filter(u=>users[u].role==='student');
+  const td=today();
+  const q=($('af-q')?.value||'').toLowerCase();
+  const fStu=$('af-stu')?.value||'';
+  const fSub=$('af-sub')?.value||'';
+  const fSt=$('af-st')?.value||'';
+
+  let rows=[];
+  stuKeys.forEach(u=>{
+    if(fStu&&u!==fStu) return;
+    const usr=users[u];
+    getTasks(u).forEach(t=>{
+      const mq=!q||t.title.toLowerCase().includes(q)||(t.subject||'').toLowerCase().includes(q)||usr.fn.toLowerCase().includes(q)||usr.ln.toLowerCase().includes(q);
+      const ms=!fSub||t.subject===fSub;
+      const mst=!fSt||(fSt==='done'?t.completed:!t.completed);
+      if(mq&&ms&&mst) rows.push({u,usr,t});
+    });
+  });
+
+  $('adm-tasks-body').innerHTML=rows.length?rows.map(({u,usr,t})=>{
+    const isOv=!t.completed&&t.due&&t.due<td;
+    const sc2=subjectColor(t.subject||'Other');
+    const priC=t.priority==='High'?'hi':t.priority==='Low'?'lo':'med';
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="ava stu" style="width:28px;height:28px;font-size:11px;border-radius:7px">${(usr.fn[0]+usr.ln[0]).toUpperCase()}</div><div><div style="font-weight:500">${esc(usr.fn+' '+usr.ln)}</div><div style="font-size:11px;color:var(--t2)">@${esc(u)}</div></div></div></td>
+      <td><div style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(t.title)}">${esc(t.title)}</div>${t.notes?`<div style="font-size:11px;color:var(--t2);margin-top:2px">📝 ${esc(t.notes.substring(0,60))}${t.notes.length>60?'…':''}</div>`:''}</td>
+      <td><span class="tag" style="color:${sc2};border-color:${sc2}44;background:${sc2}15">${esc(t.subject||'—')}</span></td>
+      <td><span class="tag ${priC}">${t.priority}</span></td>
+      <td style="${isOv?'color:var(--red)':''}">${fmtDate(t.due)}${isOv?' ⚠':''}</td>
+      <td>${t.assigned?'<span class="badge pink">Admin</span>':'<span class="badge blue">Self</span>'}</td>
+      <td><span class="badge ${t.completed?'green':'yellow'}">${t.completed?'✓ Done':'Pending'}</span></td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="7" style="text-align:center;padding:36px;color:var(--t3)">No tasks found</td></tr>`;
+}
+
+// ════════════════════════════════════════════
+//  ADMIN: ASSIGN TASK
+// ════════════════════════════════════════════
+function renderAdmAssign(){
+  const users=getUsers();
+  const stuKeys=Object.keys(users).filter(u=>users[u].role==='student');
+  const sel=$('as-stu');
+  sel.innerHTML='<option value="">— Select student —</option>'+stuKeys.map(u=>`<option value="${u}">${esc(users[u].fn+' '+users[u].ln)} (@${esc(u)})</option>`).join('');
+
+  // Default due tomorrow
+  const dd=new Date(); dd.setDate(dd.getDate()+1);
+  $('as-due').value=dd.toISOString().split('T')[0];
+  updateSubjectDatalist();
+}
+
+function quickAssign(uname){
+  nav('adm-assign');
+  setTimeout(()=>{ $('as-stu').value=uname; },100);
+}
+
+function adminAssignTask(){
+  const uname=$('as-stu').value;
+  const title=$('as-title').value.trim();
+  const sub=$('as-sub').value.trim();
+  const due=$('as-due').value;
+  if(!uname){ toast('Please select a student.',true); return; }
+  if(!title){ toast('Please enter a task title.',true); return; }
+  if(!sub){ toast('Please enter a subject name.',true); return; }
+  if(!due){ toast('Please set a due date.',true); return; }
+
+  const users=getUsers();
+  if(!users[uname]){ toast('Student not found.',true); return; }
+
+  const stuTasks=getTasks(uname);
+  const newTask={
+    id:Date.now(),
+    title,
+    subject:sub,
+    priority:$('as-pri').value,
+    due,
+    notes:$('as-notes').value.trim(),
+    completed:false,
+    assigned:true,
+    assignedBy:'admin',
+    assignedAt:new Date().toISOString(),
+    createdAt:new Date().toISOString()
+  };
+  stuTasks.unshift(newTask);
+  saveTasks(uname, stuTasks);
+
+  toast(`✅ Task assigned to ${users[uname].fn} ${users[uname].ln}!`);
+  $('as-title').value='';
+  $('as-sub').value='';
+  $('as-notes').value='';
+  $('as-stu').value='';
+}
+
+// ════════════════════════════════════════════
+//  ADMIN: MANAGE USERS
+// ════════════════════════════════════════════
+function renderAdmManage(){
+  const users=getUsers();
+  const stuKeys=Object.keys(users).filter(u=>users[u].role==='student');
+
+  $('manage-body').innerHTML=stuKeys.length?`
+    <table class="tbl">
+      <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Joined</th><th>Tasks</th><th>Actions</th></tr></thead>
+      <tbody>${stuKeys.map(u=>{
+        const usr=users[u];
+        const tc=getTasks(u).length;
+        const joined=new Date(usr.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+        return `<tr>
+          <td><div style="display:flex;align-items:center;gap:9px"><div class="ava stu" style="width:28px;height:28px;font-size:11px;border-radius:7px">${(usr.fn[0]+usr.ln[0]).toUpperCase()}</div><span style="font-weight:500">${esc(usr.fn+' '+usr.ln)}</span></div></td>
+          <td><code style="color:var(--accent);font-family:monospace">@${esc(u)}</code></td>
+          <td style="color:var(--t2)">${esc(usr.email)}</td>
+          <td style="color:var(--t2)">${joined}</td>
+          <td><span class="badge blue">${tc}</span></td>
+          <td><div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn xs" onclick="openReset('${u}')">🔑 Reset PW</button>
+            <button class="btn xs red" onclick="deleteStudent('${u}')">🗑 Delete</button>
+          </div></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`
+  :`<div class="empty"><div class="ei">👥</div><p>No student accounts yet</p></div>`;
+}
+
+function openReset(uname){
+  resetTargetUser=uname;
+  const users=getUsers();
+  $('rst-nm').textContent=users[uname].fn+' '+users[uname].ln+' (@'+uname+')';
+  $('rst-p').value=''; $('rst-p2').value='';
+  $('rst-err').className='alert-box err';
+  openM('M-reset');
+}
+
+function doReset(){
+  const pw=$('rst-p').value;
+  const pw2=$('rst-p2').value;
+  const err=validatePw(pw);
+  if(err){ $('rst-err').textContent=err; $('rst-err').className='alert-box err vis'; return; }
+  if(pw!==pw2){ $('rst-err').textContent='Passwords do not match.'; $('rst-err').className='alert-box err vis'; return; }
+  const users=getUsers();
+  users[resetTargetUser].hash=hash(pw);
+  saveUsers(users);
+  closeM('M-reset');
+  toast('🔑 Password reset successfully!');
+}
+
+function deleteStudent(uname){
+  if(!confirm(`Delete student "@${uname}" and all their tasks? This cannot be undone.`)) return;
+  const users=getUsers();
+  delete users[uname];
+  saveUsers(users);
+  localStorage.removeItem('so_tasks_'+uname);
+  toast('🗑 Student deleted');
+  renderAdmManage();
+  renderAdmStudents();
+}
+
+function confirmClearAll(){
+  if(!confirm('This will delete ALL student task data across every account. Student accounts remain. Continue?')) return;
+  const users=getUsers();
+  Object.keys(users).filter(u=>users[u].role==='student').forEach(u=>localStorage.removeItem('so_tasks_'+u));
+  toast('🗑 All student task data cleared');
+  renderAdmManage();
+}
+
+// ════════════════════════════════════════════
+//  ADMIN: ADMIN ACCOUNTS PAGE
+// ════════════════════════════════════════════
+function renderAdmAdmins(){
+  const users = getUsers();
+  const admKeys = Object.keys(users).filter(u => users[u].role === 'admin');
+
+  $('admins-body').innerHTML = admKeys.length ? `
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Name</th><th>Username</th><th>Email</th><th>Joined</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${admKeys.map(u => {
+          const usr = users[u];
+          const isSelf = u === currentUser;
+          const joined = new Date(usr.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+          return `<tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:9px">
+                <div class="ava adm" style="width:32px;height:32px;font-size:12px;border-radius:9px">${(usr.fn[0]+usr.ln[0]).toUpperCase()}</div>
+                <div>
+                  <div style="font-weight:600">${esc(usr.fn+' '+usr.ln)}</div>
+                  ${isSelf?'<span class="badge pink" style="font-size:10px">You</span>':''}
+                </div>
+              </div>
+            </td>
+            <td><code style="color:var(--a3);font-family:monospace">@${esc(u)}</code></td>
+            <td style="color:var(--t2)">${esc(usr.email)}</td>
+            <td style="color:var(--t2)">${joined}</td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn xs" onclick="openReset('${u}')">🔑 Reset PW</button>
+                ${!isSelf ? `<button class="btn xs red" onclick="deleteAdmin('${u}')">🗑 Delete</button>` : '<span style="font-size:12px;color:var(--t3);padding:5px 6px">Cannot delete self</span>'}
+              </div>
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  ` : `<div class="empty"><div class="ei">👑</div><p>No admin accounts found</p></div>`;
+}
+
+function openAddAdmin(){
+  $('aa-fn').value=''; $('aa-ln').value='';
+  $('aa-u').value=''; $('aa-em').value='';
+  $('aa-p').value=''; $('aa-p2').value='';
+  $('aa-err').className='alert-box err';
+  openM('M-addadmin');
+  setTimeout(()=>$('aa-fn').focus(),120);
+}
+
+function doAddAdmin(){
+  $('aa-err').className='alert-box err';
+  const fn=$('aa-fn').value.trim();
+  const ln=$('aa-ln').value.trim();
+  const uname=$('aa-u').value.trim().toLowerCase();
+  const email=$('aa-em').value.trim();
+  const pw=$('aa-p').value;
+  const pw2=$('aa-p2').value;
+  if(!fn||!ln||!uname||!email||!pw){ $('aa-err').textContent='All fields are required.'; $('aa-err').className='alert-box err vis'; return; }
+  if(!/^[a-z0-9_]{3,24}$/.test(uname)){ $('aa-err').textContent='Username: 3–24 chars, letters/numbers/underscore only.'; $('aa-err').className='alert-box err vis'; return; }
+  const users=getUsers();
+  if(users[uname]){ $('aa-err').textContent='Username already taken.'; $('aa-err').className='alert-box err vis'; return; }
+  const pErr=validatePw(pw);
+  if(pErr){ $('aa-err').textContent=pErr; $('aa-err').className='alert-box err vis'; return; }
+  if(pw!==pw2){ $('aa-err').textContent='Passwords do not match.'; $('aa-err').className='alert-box err vis'; return; }
+  users[uname]={hash:hash(pw),fn,ln,email,role:'admin',createdAt:new Date().toISOString()};
+  saveUsers(users);
+  closeM('M-addadmin');
+  toast(`👑 Admin @${uname} created!`);
+  renderAdmAdmins();
+}
+
+function deleteAdmin(uname){
+  if(uname===currentUser){ toast('You cannot delete your own account.',true); return; }
+  const users=getUsers();
+  const admCount=Object.keys(users).filter(u=>users[u].role==='admin').length;
+  if(admCount<=1){ toast('Cannot delete the last admin account.',true); return; }
+  if(!confirm(`Delete admin "@${uname}"? This cannot be undone.`)) return;
+  delete users[uname];
+  saveUsers(users);
+  toast('🗑 Admin account deleted');
+  renderAdmAdmins();
+}
+
+// ════════════════════════════════════════════
+//  MODAL HELPERS
+// ════════════════════════════════════════════
+function openM(id){ $(id).classList.add('op'); }
+function closeM(id){ $(id).classList.remove('op'); }
+function closeOv(e,id){ if(e.target===e.currentTarget) closeM(id); }
+
+// ════════════════════════════════════════════
+//  THEME
+// ════════════════════════════════════════════
+function toggleTheme(){
+  const h=document.documentElement;
+  const dark=h.getAttribute('data-theme')==='dark';
+  h.setAttribute('data-theme',dark?'light':'dark');
+  localStorage.setItem('so_theme',dark?'light':'dark');
+}
+
+// ════════════════════════════════════════════
+//  INIT — auto-resume session
+// ════════════════════════════════════════════
+(function init(){
+  const t=localStorage.getItem('so_theme');
+  if(t) document.documentElement.setAttribute('data-theme',t);
+
+  const sess=getSession();
+  if(sess){
+    const users=getUsers();
+    const user=users[sess.u];
+    if(user){
+      bootApp(sess.u, user);
+      return;
+    }
+  }
+  $('S-auth').style.display='flex';
+})();
+</script>
+</body>
+</html>
